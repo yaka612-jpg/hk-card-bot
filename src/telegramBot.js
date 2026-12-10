@@ -954,7 +954,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   scheduleDailyHktReload(catalogue, cardsUrl);
 
   // Health-check, WhatsApp /webhook & /go/<cardId> click-tracking redirect server
-  const waWebhook = createWhatsAppWebhookHandler({ botHandler });
+  const waWebhook = createWhatsAppWebhookHandler({ botHandler, db, catalogue });
   const port = Number(process.env.PORT || 0);
   if (port > 0) {
     http

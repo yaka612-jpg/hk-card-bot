@@ -242,3 +242,24 @@ test("custom referral links, click tracking stats, and inline apply buttons work
 
   db.close();
 });
+
+test("WhatsApp interactive bank and card +/- lists stay within Meta 10-row limit", async () => {
+  const { buildWhatsAppBankListRows, buildWhatsAppBankCardRows } = await import(
+    "../src/whatsappWebhook.js"
+  );
+  const { db, catalogue } = createTestBot();
+  const userId = "wa_85291234567";
+
+  const p0 = buildWhatsAppBankListRows(catalogue, db, userId, 0);
+  assert.ok(p0.rows.length <= 10);
+  assert.ok(p0.totalPages >= 2);
+  assert.ok(p0.rows.some((r) => r.id === "wa:banks:1"));
+
+  db.addUserCard(userId, "hsbc_red");
+  const bankCards = buildWhatsAppBankCardRows(catalogue, db, userId, 0, 0);
+  assert.ok(bankCards.rows.length <= 10);
+  const redRow = bankCards.rows.find((r) => r.id.endsWith(":hsbc_red"));
+  assert.ok(redRow.title.startsWith("✅"));
+
+  db.close();
+});
