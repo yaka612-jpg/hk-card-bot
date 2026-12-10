@@ -80,21 +80,19 @@ export function pruneExpiredRules(data, todayHkt) {
   return removed;
 }
 
-async function fetchAiPromoPatches(apiKey, cards, feedItems, todayHkt) {
-  if (!apiKey || feedItems.length === 0) return [];
-
+function buildPromoPrompt(cards, feedItems, todayHkt) {
   const cardIndex = cards.map((c) => `${c.id}: ${c.name.zh} (${c.bank.en})`).join("\n");
   const newsText = feedItems
     .map((it, i) => `${i + 1}. [${it.source}] ${it.title}\n   ${it.summary}`)
     .join("\n");
 
-  const prompt = [
+  return [
     `Today (HKT) is ${todayHkt}.`,
     "You are updating a Hong Kong credit card rebate JSON database.",
     "Given the latest HK credit card promo headlines below, output ONLY a JSON array of high-confidence promotional rule additions or updates for existing cards.",
     "If no headline clearly specifies a concrete rebate rate change or new limited-time rebate rule for an existing card, output [].",
     'Each element MUST follow: {"card_id":"<existing id>","rule":{"categories":["dining"|"online"|"supermarket"|"overseas"|"travel"|"mobile_pay"|"entertainment"|"transport"|"local_retail"],"merchants":[],"rate":0.05,"monthly_cap_spend":10000,"requires_registration":true,"action":"需登記...","valid_until":"YYYY-MM-DD","note":"繁體中文簡短說明"}}',
-    "Rules: rate must be a decimal between 0.004 and 0.25. Do NOT invent unverified rates.",
+    "Rules: rate must be a decimal between 0.004 and 0.25. Do NOT invent unverified rates. Return raw JSON array only.",
     "",
     "Existing card IDs:",
     cardIndex,
@@ -102,7 +100,45 @@ async function fetchAiPromoPatches(apiKey, cards, feedItems, todayHkt) {
     "Latest headlines:",
     newsText,
   ].join("\n");
+}
 
+function parseJsonArrayFromText(rawText) {
+  const text = String(rawText || "").trim();
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : text;
+  const start = candidate.indexOf("[");
+  const end = candidate.lastIndexOf("]");
+  if (start === -1 || end === -1) return [];
+  const parsed = JSON.parse(candidate.slice(start, end + 1));
+  return Array.isArray(parsed) ? parsed : [];
+}
+
+async function fetchOpenAiCompatPatches({ baseUrl, apiKey, model }, prompt) {
+  const res = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.1,
+      messages: [
+        { role: "system", content: "Return ONLY a valid JSON array." },
+        { role: "user", content: prompt },
+      ],
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) {
+    throw new Error(`AI API (${model}) HTTP ${res.status}`);
+  }
+  const payload = await res.json();
+  const content = payload?.choices?.[0]?.message?.content || "[]";
+  return parseJsonArrayFromText(content);
+}
+
+async function fetchGeminiPatches(apiKey, prompt) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(endpoint, {
     method: "POST",
@@ -116,14 +152,78 @@ async function fetchAiPromoPatches(apiKey, cards, feedItems, todayHkt) {
     }),
     signal: AbortSignal.timeout(30000),
   });
-
   if (!res.ok) {
     throw new Error(`Gemini API HTTP ${res.status}`);
   }
   const payload = await res.json();
   const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-  const parsed = JSON.parse(rawText);
-  return Array.isArray(parsed) ? parsed : [];
+  return parseJsonArrayFromText(rawText);
+}
+
+async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
+  if (feedItems.length === 0) return { provider: null, patches: [] };
+
+  const prompt = buildPromoPrompt(cards, feedItems, todayHkt);
+
+  // 1. OpenRouter (accessible in HK, has free models)
+  if (process.env.OPENROUTER_API_KEY?.trim()) {
+    const patches = await fetchOpenAiCompatPatches(
+      {
+        baseUrl: "https://openrouter.ai/api/v1",
+        apiKey: process.env.OPENROUTER_API_KEY.trim(),
+        model: process.env.AI_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+      },
+      prompt
+    );
+    return { provider: "OpenRouter", patches };
+  }
+
+  // 2. Groq (accessible in HK, free tier)
+  if (process.env.GROQ_API_KEY?.trim()) {
+    const patches = await fetchOpenAiCompatPatches(
+      {
+        baseUrl: "https://api.groq.com/openai/v1",
+        apiKey: process.env.GROQ_API_KEY.trim(),
+        model: process.env.AI_MODEL || "llama-3.3-70b-versatile",
+      },
+      prompt
+    );
+    return { provider: "Groq", patches };
+  }
+
+  // 3. DeepSeek (accessible in HK)
+  if (process.env.DEEPSEEK_API_KEY?.trim()) {
+    const patches = await fetchOpenAiCompatPatches(
+      {
+        baseUrl: "https://api.deepseek.com/v1",
+        apiKey: process.env.DEEPSEEK_API_KEY.trim(),
+        model: process.env.AI_MODEL || "deepseek-chat",
+      },
+      prompt
+    );
+    return { provider: "DeepSeek", patches };
+  }
+
+  // 4. Generic OpenAI-compatible provider
+  if (process.env.AI_API_KEY?.trim() && process.env.AI_BASE_URL?.trim()) {
+    const patches = await fetchOpenAiCompatPatches(
+      {
+        baseUrl: process.env.AI_BASE_URL.trim(),
+        apiKey: process.env.AI_API_KEY.trim(),
+        model: process.env.AI_MODEL || "gpt-4o-mini",
+      },
+      prompt
+    );
+    return { provider: "OpenAI-compatible", patches };
+  }
+
+  // 5. Gemini API
+  if (process.env.GEMINI_API_KEY?.trim()) {
+    const patches = await fetchGeminiPatches(process.env.GEMINI_API_KEY.trim(), prompt);
+    return { provider: "Gemini", patches };
+  }
+
+  return { provider: null, patches: [] };
 }
 
 function applyVerifiedPatches(data, patches, todayHkt) {
@@ -178,17 +278,16 @@ export async function runDailyUpdate() {
   const feedItems = await fetchPromoFeeds();
   let aiPatchesApplied = 0;
 
-  const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
-  if (geminiKey && feedItems.length > 0) {
-    try {
-      const patches = await fetchAiPromoPatches(geminiKey, data.cards, feedItems, todayHkt);
+  try {
+    const { provider, patches } = await fetchAiPromoPatches(data.cards, feedItems, todayHkt);
+    if (provider) {
       aiPatchesApplied = applyVerifiedPatches(data, patches, todayHkt);
-      console.log(`[updatePromos] AI promo patches applied: ${aiPatchesApplied}`);
-    } catch (err) {
-      console.warn(`[updatePromos] AI promo parse skipped: ${err.message}`);
+      console.log(`[updatePromos] AI (${provider}) promo patches applied: ${aiPatchesApplied}`);
+    } else {
+      console.log("[updatePromos] No AI API key set (OPENROUTER_API_KEY / GROQ_API_KEY / DEEPSEEK_API_KEY / GEMINI_API_KEY); skipped AI extraction.");
     }
-  } else {
-    console.log("[updatePromos] GEMINI_API_KEY not set; skipped AI promo extraction.");
+  } catch (err) {
+    console.warn(`[updatePromos] AI promo parse skipped: ${err.message}`);
   }
 
   data.meta = data.meta || {};
