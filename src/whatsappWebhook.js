@@ -84,15 +84,18 @@ async function sendWhatsAppText(to, bodyText, token, phoneNumberId) {
 }
 
 export function createWhatsAppWebhookHandler({ botHandler }) {
+  const cleanInvisible = (s) =>
+    String(s || "")
+      .replace(/[\s\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
+      .trim();
+
   const getConfig = () => ({
-    verifyToken: (process.env.WHATSAPP_VERIFY_TOKEN || "hkcard2026").trim(),
-    accessToken: (
-      process.env.WHATSAPP_TOKEN ||
-      process.env.WHATSAPP_ACCESS_TOKEN ||
-      ""
-    ).trim(),
-    phoneNumberId: (process.env.WHATSAPP_PHONE_NUMBER_ID || "").trim(),
-    appSecret: (process.env.WHATSAPP_APP_SECRET || "").trim(),
+    verifyToken: cleanInvisible(process.env.WHATSAPP_VERIFY_TOKEN || "hkcard2026"),
+    accessToken: cleanInvisible(
+      process.env.WHATSAPP_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || ""
+    ),
+    phoneNumberId: String(process.env.WHATSAPP_PHONE_NUMBER_ID || "").replace(/\D/g, ""),
+    appSecret: cleanInvisible(process.env.WHATSAPP_APP_SECRET || ""),
   });
 
   return {
