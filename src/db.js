@@ -59,6 +59,21 @@ export class BotDatabase {
         is_overseas INTEGER DEFAULT 0,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
+
+      CREATE TABLE IF NOT EXISTS referral_links (
+        card_id TEXT PRIMARY KEY,
+        url TEXT NOT NULL,
+        welcome_offer TEXT,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS referral_clicks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        card_id TEXT NOT NULL,
+        source TEXT DEFAULT 'unknown',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
     `);
   }
 
@@ -246,6 +261,74 @@ export class BotDatabase {
       LIMIT ?
     `);
     return stmt.all(userId, limit);
+  }
+
+  setReferralLink(cardId, url, welcomeOffer = null) {
+    this.db
+      .prepare(`
+        INSERT INTO referral_links (card_id, url, welcome_offer, updated_at)
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT(card_id)
+        DO UPDATE SET
+          url = excluded.url,
+          welcome_offer = COALESCE(excluded.welcome_offer, referral_links.welcome_offer),
+          updated_at = CURRENT_TIMESTAMP
+      `)
+      .run(cardId, url, welcomeOffer);
+  }
+
+  getReferralLink(cardId) {
+    return (
+      this.db
+        .prepare(`SELECT card_id, url, welcome_offer, updated_at FROM referral_links WHERE card_id = ?`)
+        .get(cardId) || null
+    );
+  }
+
+  getAllReferralLinks() {
+    return this.db
+      .prepare(`SELECT card_id, url, welcome_offer, updated_at FROM referral_links ORDER BY updated_at DESC`)
+      .all();
+  }
+
+  logReferralClick({ userId, cardId, source = "unknown" }) {
+    this.db
+      .prepare(`INSERT INTO referral_clicks (user_id, card_id, source) VALUES (?, ?, ?)`)
+      .run(String(userId || "anon"), cardId, source);
+  }
+
+  getClickStats(limit = 10) {
+    const totalUsers = this.db.prepare(`SELECT COUNT(*) as c FROM users`).get().c;
+    const totalQueries = this.db.prepare(`SELECT COUNT(*) as c FROM spend_logs`).get().c;
+    const totalClicks = this.db.prepare(`SELECT COUNT(*) as c FROM referral_clicks`).get().c;
+    const clicksToday = this.db
+      .prepare(
+        `SELECT COUNT(*) as c FROM referral_clicks WHERE date(created_at, '+8 hours') = date('now', '+8 hours')`
+      )
+      .get().c;
+    const clicksLast7d = this.db
+      .prepare(
+        `SELECT COUNT(*) as c FROM referral_clicks WHERE datetime(created_at) >= datetime('now', '-7 days')`
+      )
+      .get().c;
+    const topCards = this.db
+      .prepare(`
+        SELECT card_id, COUNT(*) as clicks
+        FROM referral_clicks
+        GROUP BY card_id
+        ORDER BY clicks DESC
+        LIMIT ?
+      `)
+      .all(limit);
+
+    return {
+      totalUsers,
+      totalQueries,
+      totalClicks,
+      clicksToday,
+      clicksLast7d,
+      topCards,
+    };
   }
 
   close() {

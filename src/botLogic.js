@@ -493,7 +493,30 @@ export class CardBotHandler {
     return `🗑️ 已從銀包移除：*${target.name.zh}*`;
   }
 
+  getEffectiveReferral(card) {
+    const override = this.db.getReferralLink(card.id);
+    return {
+      url: override?.url || card.referral_url || "",
+      welcomeOffer: override?.welcome_offer || card.welcome_offer || null,
+      isCustom: Boolean(override?.url),
+    };
+  }
+
+  getTrackedUrl(card, userId, source = "spend") {
+    const { url } = this.getEffectiveReferral(card);
+    const base = (process.env.PUBLIC_BASE_URL || "").trim().replace(/\/$/, "");
+    if (base && url) {
+      return `${base}/go/${encodeURIComponent(card.id)}?u=${encodeURIComponent(userId)}&src=${encodeURIComponent(source)}`;
+    }
+    return url;
+  }
+
   spendAdviceMessage(userId, text) {
+    return this.spendAdviceResult(userId, text, { omitInlineUrls: false }).text;
+  }
+
+  spendAdviceResult(userId, text, opts = {}) {
+    const omitInlineUrls = Boolean(opts.omitInlineUrls);
     const spend = parseSpendQuery(text);
     this.db.logSpend(userId, {
       rawText: text,
@@ -530,6 +553,8 @@ export class CardBotHandler {
       spend.isOverseas ? "🌍 海外／外幣簽賬（已扣外幣手續費）" : "",
     ].filter(Boolean);
 
+    const recommendedCards = [];
+
     if (ownedCards.length === 0) {
       lines.push(
         "",
@@ -542,7 +567,11 @@ export class CardBotHandler {
         evalOpts
       ).slice(0, 3);
       topAll.forEach((r, idx) => {
-        lines.push("", this.formatRankedCard(idx + 1, r, true));
+        recommendedCards.push(r.card);
+        lines.push(
+          "",
+          this.formatRankedCard(idx + 1, r, !omitInlineUrls, "", userId, "guest_top")
+        );
       });
     } else {
       const carryMap = this.db.getUserCardCarryMap(userId);
@@ -597,24 +626,42 @@ export class CardBotHandler {
       if (upgrades.length > 0) {
         lines.push("", DIVIDER, "💡 *新卡推介（賺更多）*");
         for (const u of upgrades) {
+          recommendedCards.push(u.card);
+          const ref = this.getEffectiveReferral(u.card);
+          const offerLine = ref.welcomeOffer ? `\n  🎁 ${ref.welcomeOffer}` : "";
+          const urlLine = omitInlineUrls
+            ? ""
+            : `\n  🔗 ${this.getTrackedUrl(u.card, userId, "spend_upgrade")}`;
           lines.push(
             "",
-            `• *${u.card.name.zh}* — *${pct(u.netRate)}*（呢單多賺 *${hkd(u.extraReward)}*）\n  ${shortNote(u.note, 58)}\n  🔗 ${u.card.referral_url}`
+            `• *${u.card.name.zh}* — *${pct(u.netRate)}*（呢單多賺 *${hkd(u.extraReward)}*）\n  ${shortNote(u.note, 58)}${offerLine}${urlLine}`
           );
         }
       }
     }
 
-    return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+    return {
+      text: lines.join("\n").replace(/\n{3,}/g, "\n\n"),
+      recommendedCards,
+    };
   }
 
-  formatRankedCard(rank, r, includeReferral, statusBadge = "") {
+  formatRankedCard(
+    rank,
+    r,
+    includeReferral,
+    statusBadge = "",
+    userId = "anon",
+    source = "spend"
+  ) {
     const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : "🥉";
     const milesText = r.milesRate ? ` · $${r.milesRate}/里` : "";
     const pay = r.paymentCompatible ? shortPayText(r.usablePaymentMethods) : "";
     const payLine = pay ? `\n   💳 ${pay}` : "";
     const warnLine = r.warnings.length > 0 ? `\n   ⚠️ ${r.warnings.join("；")}` : "";
-    const refLine = includeReferral ? `\n   🔗 ${r.card.referral_url}` : "";
+    const refLine = includeReferral
+      ? `\n   🔗 ${this.getTrackedUrl(r.card, userId, source)}`
+      : "";
     if (!r.paymentCompatible) {
       return `⛔ *${r.card.name.zh}*${statusBadge}\n   ${r.note}${warnLine}${refLine}`;
     }
@@ -622,6 +669,11 @@ export class CardBotHandler {
   }
 
   portfolioRecommendMessage(userId) {
+    return this.portfolioRecommendResult(userId, { omitInlineUrls: false }).text;
+  }
+
+  portfolioRecommendResult(userId, opts = {}) {
+    const omitInlineUrls = Boolean(opts.omitInlineUrls);
     const ownedIds = this.db.getUserCardIds(userId);
     const userBonuses = this.db.getUserCardBonuses(userId);
     const pmState = this.db.getUserPaymentMethods(userId, ALL_PAYMENT_METHOD_KEYS);
@@ -636,7 +688,10 @@ export class CardBotHandler {
     );
 
     if (recs.length === 0) {
-      return "👏 你手上嘅信用卡組合已經好全面，主要消費類別都有高回贈卡覆蓋！";
+      return {
+        text: "👏 你手上嘅信用卡組合已經好全面，主要消費類別都有高回贈卡覆蓋！",
+        recommendedCards: [],
+      };
     }
 
     const lines = [
@@ -646,19 +701,133 @@ export class CardBotHandler {
         : "新手高回贈必備組合",
     ];
 
+    const recommendedCards = [];
     recs.forEach((item, idx) => {
       const c = item.recommended.card;
+      recommendedCards.push(c);
+      const ref = this.getEffectiveReferral(c);
+      const offerLine = ref.welcomeOffer ? `   🎁 迎新：${ref.welcomeOffer}` : null;
+      const urlLine = omitInlineUrls
+        ? null
+        : `   🔗 申請／推薦連結：${this.getTrackedUrl(c, userId, "portfolio")}`;
       lines.push(
         "",
         DIVIDER,
         `${idx + 1}. *【${item.scenarioLabel}】${c.name.zh}*`,
         `   現有：${item.currentBestCardName} (${pct(item.currentBestRate)}) → 可升至 *${pct(item.recommended.netRate)}*`,
         `   ${shortNote(c.highlights, 65)}（${c.annual_fee}）`,
-        `   🔗 申請／推薦連結：${c.referral_url}`
+        ...(offerLine ? [offerLine] : []),
+        ...(urlLine ? [urlLine] : [])
       );
     });
 
-    lines.push("", "💬 申請咗新卡後，撳「➕ 加／減卡」更新銀包！");
-    return lines.join("\n").trim();
+    lines.push(
+      "",
+      omitInlineUrls
+        ? "👇 直接撳下面按鈕即刻申請／睇迎新詳情！"
+        : "💬 申請咗新卡後，撳「➕ 加／減卡」更新銀包！"
+    );
+
+    return {
+      text: lines.join("\n").trim(),
+      recommendedCards,
+    };
+  }
+
+  cardApplyDetailMessage(card) {
+    const ref = this.getEffectiveReferral(card);
+    const lines = [
+      `🎁 *${card.name.zh}*（${card.bank.zh}）`,
+      "",
+      `• *賣點：*${card.highlights}`,
+      `• *年費：*${card.annual_fee}`,
+      ...(ref.welcomeOffer ? [`• *迎新／獎賞：*${ref.welcomeOffer}`] : []),
+      "",
+      "👇 撳下面按鈕前往申請頁面：",
+    ];
+    return { text: lines.join("\n"), url: ref.url };
+  }
+
+  setReferralLinkMessage(rawArgs) {
+    const cleaned = String(rawArgs || "").trim();
+    const urlMatch = cleaned.match(/(https?:\/\/\S+)/i);
+    if (!urlMatch) {
+      return [
+        "🔗 *設定推薦連結格式：*",
+        "`/setlink 卡名 連結`",
+        "或連埋迎新賣點：",
+        "`/setlink Red https://your-link.com | 經連結申請迎新賺高達 $800`",
+      ].join("\n");
+    }
+
+    const url = urlMatch[1];
+    const beforeUrl = cleaned.slice(0, urlMatch.index).trim();
+    const afterUrl = cleaned.slice(urlMatch.index + url.length).trim();
+    const welcomeOffer = afterUrl.replace(/^[|｜\-–—]\s*/, "").trim() || null;
+
+    if (!beforeUrl) {
+      return "請喺連結前面寫明卡名，例如：`/setlink Red https://...`";
+    }
+
+    const matches = this.catalogue.searchCards(beforeUrl);
+    if (matches.length === 0) {
+      return `搵唔到同「${beforeUrl}」對應嘅卡 😅，試下寫準少少（例如 \`Red\`、\`Smart\`、\`EarnMORE\`）。`;
+    }
+    const card = matches[0];
+    this.db.setReferralLink(card.id, url, welcomeOffer);
+
+    return [
+      `✅ 已更新 *${card.name.zh}* 嘅推薦連結！`,
+      `🔗 ${url}`,
+      ...(welcomeOffer ? [`🎁 迎新賣點：${welcomeOffer}`] : []),
+      "",
+      "之後所有推介同申請按鈕都會自動用你條連結並記錄點擊次數！",
+    ].join("\n");
+  }
+
+  listReferralLinksMessage() {
+    const rows = this.db.getAllReferralLinks();
+    if (rows.length === 0) {
+      return [
+        "🔗 *已設定嘅自訂推薦連結（0 條）*",
+        "",
+        "目前全部卡仲係用預設佔位連結。",
+        "用以下指令即刻換成你嘅推薦連結：",
+        "`/setlink Red https://你嘅連結 | 迎新賣點`",
+      ].join("\n");
+    }
+
+    const lines = [`🔗 *已設定嘅自訂推薦連結（${rows.length} 條）*`, ""];
+    rows.forEach((r, idx) => {
+      const card = this.catalogue.getCardById(r.card_id);
+      const name = card ? card.name.zh : r.card_id;
+      const offer = r.welcome_offer ? `\n   🎁 ${r.welcome_offer}` : "";
+      lines.push(`${idx + 1}. *${name}*\n   ${r.url}${offer}`);
+    });
+    return lines.join("\n");
+  }
+
+  clickStatsMessage() {
+    const stats = this.db.getClickStats(10);
+    const lines = [
+      "📊 *Bot 流量與推薦點擊統計*",
+      "",
+      `👥 總用戶數：*${stats.totalUsers}*`,
+      `🧾 總查詢次數：*${stats.totalQueries}*`,
+      `🖱️ 推薦連結總點擊：*${stats.totalClicks}*（今日 *${stats.clicksToday}*｜近 7 日 *${stats.clicksLast7d}*）`,
+    ];
+
+    if (stats.topCards.length > 0) {
+      lines.push("", DIVIDER, "🏆 *最受歡迎點擊卡種（Top 10）*");
+      stats.topCards.forEach((row, idx) => {
+        const card = this.catalogue.getCardById(row.card_id);
+        const name = card ? card.name.zh : row.card_id;
+        lines.push(`${idx + 1}. *${name}* — *${row.clicks}* 次點擊`);
+      });
+    } else {
+      lines.push("", "暫時未有推薦連結點擊記錄。");
+    }
+
+    return lines.join("\n");
   }
 }

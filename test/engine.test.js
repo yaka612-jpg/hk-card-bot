@@ -206,3 +206,39 @@ test("今日帶咩卡 tracks in-phone and physical cards and recommends what to 
 
   db.close();
 });
+
+test("custom referral links, click tracking stats, and inline apply buttons work", async () => {
+  const { TelegramCardBot } = await import("../src/telegramBot.js");
+  const { bot, db, catalogue } = createTestBot();
+  const userId = "tg_monetize";
+
+  // 1. Set custom referral link + welcome offer
+  const setRes = bot.setReferralLinkMessage(
+    "Red https://my-mgm.hk/red | 經連結申請迎新賺高達 $800"
+  );
+  assert.match(setRes, /已更新 \*滙豐 Red 信用卡\* 嘅推薦連結/);
+  assert.match(setRes, /迎新賺高達 \$800/);
+
+  const redCard = catalogue.getCardById("hsbc_red");
+  const eff = bot.getEffectiveReferral(redCard);
+  assert.equal(eff.url, "https://my-mgm.hk/red");
+  assert.equal(eff.welcomeOffer, "經連結申請迎新賺高達 $800");
+
+  // 2. Log clicks and verify stats dashboard
+  db.logReferralClick({ userId, cardId: "hsbc_red", source: "spend" });
+  db.logReferralClick({ userId, cardId: "hsbc_red", source: "portfolio" });
+  db.logReferralClick({ userId, cardId: "sc_smart", source: "spend" });
+
+  const statsText = bot.clickStatsMessage();
+  assert.match(statsText, /推薦連結總點擊：\*3\*/);
+  assert.match(statsText, /滙豐 Red 信用卡\* — \*2\* 次點擊/);
+
+  // 3. Inline action keyboard includes tracked apply button and share button
+  const tgBot = new TelegramCardBot({ token: "dummy", db, catalogue, botHandler: bot });
+  const kb = tgBot.buildActionInlineKeyboard([redCard], userId, "spend");
+  const flat = kb.inline_keyboard.flat();
+  assert.ok(flat.some((b) => b.callback_data === "refclick:spend:hsbc_red"));
+  assert.ok(flat.some((b) => b.text.includes("分享") && b.url?.includes("t.me/share")));
+
+  db.close();
+});

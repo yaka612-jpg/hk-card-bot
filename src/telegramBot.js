@@ -353,8 +353,37 @@ export class TelegramCardBot {
       return;
     }
 
-    if (trimmed === "/recommend" || trimmed === "🌟 新卡推介") {
-      const reply = this.bot.portfolioRecommendMessage(userId);
+    if (trimmed === "/myid") {
+      await this.callApi("sendMessage", {
+        chat_id: chatId,
+        text: toTelegramHtml(`🆔 你嘅 Chat ID 係：\`${chatId}\`\n\n如要鎖定管理員權限，可喺 Railway / Render Variables 設定 \`ADMIN_CHAT_ID=${chatId}\`。`),
+        parse_mode: "HTML",
+        reply_markup: MAIN_REPLY_KEYBOARD,
+      });
+      return;
+    }
+
+    // Admin commands: /setlink, /links, /stats
+    if (
+      trimmed === "/stats" ||
+      trimmed === "/links" ||
+      trimmed.startsWith("/setlink")
+    ) {
+      if (!this.isAdmin(chatId)) {
+        await this.callApi("sendMessage", {
+          chat_id: chatId,
+          text: "⛔ 此指令只限管理員使用。",
+        });
+        return;
+      }
+      let reply = "";
+      if (trimmed === "/stats") {
+        reply = this.bot.clickStatsMessage();
+      } else if (trimmed === "/links") {
+        reply = this.bot.listReferralLinksMessage();
+      } else {
+        reply = this.bot.setReferralLinkMessage(trimmed.replace(/^\/setlink\s*/i, ""));
+      }
       await this.callApi("sendMessage", {
         chat_id: chatId,
         text: toTelegramHtml(reply),
@@ -365,15 +394,96 @@ export class TelegramCardBot {
       return;
     }
 
-    // Standard text commands & spending queries ("手機付款 $500", "百佳買 $400", "日本 $5000", etc.)
-    const reply = this.bot.handleMessage(userId, trimmed);
+    if (trimmed === "/recommend" || trimmed === "🌟 新卡推介") {
+      const { text, recommendedCards } = this.bot.portfolioRecommendResult(userId, {
+        omitInlineUrls: true,
+      });
+      await this.callApi("sendMessage", {
+        chat_id: chatId,
+        text: toTelegramHtml(text),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: this.buildActionInlineKeyboard(recommendedCards, userId, "portfolio"),
+      });
+      return;
+    }
+
+    // Check if this is a standard non-spend command vs a spend query
+    const lower = trimmed.toLowerCase();
+    const isNonSpendCommand =
+      ["hi", "hello", "help", "menu", "start", "你好", "幫手", "目錄", "點用",
+       "銀行", "睇銀行", "所有銀行", "卡庫", "所有卡", "睇卡",
+       "我嘅卡", "我的卡", "銀包", "卡組", "my cards", "cards",
+       "清空卡", "清空銀包", "reset"].includes(lower) ||
+      /^(?:加卡|新增卡?|我有|add|刪卡|刪除卡?|移除卡?|remove|del|設定|設置|揀獎賞|set|搵卡|查卡|搜尋|search|推介|推薦|有咩卡好|開邊張卡|申請邊張|recommend|付款方式|支付方式|設定付款方式|今日帶咩卡|帶咩卡|今日帶卡)\b/i.test(trimmed) ||
+      (this.catalogue.getCardsByBank(trimmed).length > 0 && trimmed.length <= 12);
+
+    if (isNonSpendCommand) {
+      const reply = this.bot.handleMessage(userId, trimmed);
+      await this.callApi("sendMessage", {
+        chat_id: chatId,
+        text: toTelegramHtml(reply),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: MAIN_REPLY_KEYBOARD,
+      });
+      return;
+    }
+
+    // Spending query: show clean advice + inline tracked Apply buttons + quick actions
+    const { text, recommendedCards } = this.bot.spendAdviceResult(userId, trimmed, {
+      omitInlineUrls: true,
+    });
     await this.callApi("sendMessage", {
       chat_id: chatId,
-      text: toTelegramHtml(reply),
+      text: toTelegramHtml(text),
       parse_mode: "HTML",
       disable_web_page_preview: true,
-      reply_markup: MAIN_REPLY_KEYBOARD,
+      reply_markup: this.buildActionInlineKeyboard(recommendedCards, userId, "spend"),
     });
+  }
+
+  isAdmin(chatId) {
+    const adminId = (process.env.ADMIN_CHAT_ID || "").trim();
+    if (!adminId) return true;
+    return String(chatId) === adminId;
+  }
+
+  buildActionInlineKeyboard(recommendedCards = [], userId = "anon", source = "spend") {
+    const rows = [];
+    const hasPublicBase = Boolean((process.env.PUBLIC_BASE_URL || "").trim());
+
+    for (const card of recommendedCards) {
+      const shortName = card.name.zh.replace(/信用卡$|卡$/, "");
+      if (hasPublicBase) {
+        rows.push([
+          {
+            text: `🎁 立即申請 ${shortName}`,
+            url: this.bot.getTrackedUrl(card, userId, source),
+          },
+        ]);
+      } else {
+        rows.push([
+          {
+            text: `🎁 申請／迎新詳情：${shortName}`,
+            callback_data: `refclick:${source}:${card.id}`,
+          },
+        ]);
+      }
+    }
+
+    const shareText = encodeURIComponent(
+      "呢個香港信用卡回贈 Bot 好方便！埋單前打句「壽司郎 $600」即刻計晒即用最抵＋需登記回贈，仲識提今日帶咩卡："
+    );
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me/hk_rebate_2026_bot")}&text=${shareText}`;
+
+    rows.push([
+      { text: "🎒 今日帶咩卡", callback_data: "carry:scene:daily" },
+      { text: "💳 付款方式", callback_data: "pay:menu" },
+      { text: "📤 分享", url: shareUrl },
+    ]);
+
+    return { inline_keyboard: rows };
   }
 
   async handleCallbackQuery(cb) {
@@ -682,15 +792,47 @@ export class TelegramCardBot {
       return;
     }
 
+    if (data.startsWith("refclick:")) {
+      const [, source, cardId] = data.split(":");
+      const card = this.catalogue.getCardById(cardId);
+      if (card) {
+        this.db.logReferralClick({ userId, cardId, source: source || "inline" });
+        const detail = this.bot.cardApplyDetailMessage(card);
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: `🎁 正在開啟 ${card.name.zh} 申請詳情`,
+        });
+        await this.callApi("sendMessage", {
+          chat_id: chatId,
+          text: toTelegramHtml(detail.text),
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+          reply_markup: {
+            inline_keyboard: [
+              ...(detail.url
+                ? [[{ text: `🔗 前往申請 ${card.name.zh}`, url: detail.url }]]
+                : []),
+              [{ text: "👛 睇我嘅卡", callback_data: "wallet:view" }],
+            ],
+          },
+        });
+      } else {
+        await this.callApi("answerCallbackQuery", { callback_query_id: cb.id });
+      }
+      return;
+    }
+
     if (data === "rec:portfolio") {
       await this.callApi("answerCallbackQuery", { callback_query_id: cb.id });
-      const reply = this.bot.portfolioRecommendMessage(userId);
+      const { text, recommendedCards } = this.bot.portfolioRecommendResult(userId, {
+        omitInlineUrls: true,
+      });
       await this.callApi("sendMessage", {
         chat_id: chatId,
-        text: toTelegramHtml(reply),
+        text: toTelegramHtml(text),
         parse_mode: "HTML",
         disable_web_page_preview: true,
-        reply_markup: MAIN_REPLY_KEYBOARD,
+        reply_markup: this.buildActionInlineKeyboard(recommendedCards, userId, "portfolio"),
       });
       return;
     }
@@ -810,11 +952,35 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   scheduleDailyHktReload(catalogue, cardsUrl);
 
-  // Optional tiny health-check HTTP server so Render/Railway web services stay healthy
+  // Health-check & /go/<cardId> click-tracking redirect server
   const port = Number(process.env.PORT || 0);
   if (port > 0) {
     http
       .createServer((req, res) => {
+        try {
+          const reqUrl = new URL(req.url || "/", `http://localhost:${port}`);
+          if (reqUrl.pathname.startsWith("/go/")) {
+            const cardId = decodeURIComponent(reqUrl.pathname.slice(4)).replace(/\/.*$/, "");
+            const card = catalogue.getCardById(cardId);
+            if (card) {
+              const u = reqUrl.searchParams.get("u") || "web";
+              const src = reqUrl.searchParams.get("src") || "redirect";
+              db.logReferralClick({ userId: u, cardId: card.id, source: src });
+              const { url } = botHandler.getEffectiveReferral(card);
+              if (url) {
+                res.writeHead(302, { Location: url, "Cache-Control": "no-store" });
+                res.end();
+                return;
+              }
+            }
+            res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+            res.end("Card link not found");
+            return;
+          }
+        } catch (err) {
+          console.error("Redirect handler error:", err.message);
+        }
+
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(
           JSON.stringify({
@@ -826,7 +992,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         );
       })
       .listen(port, "0.0.0.0", () => {
-        console.log(`Health check server listening on 0.0.0.0:${port}`);
+        console.log(`Health & redirect server listening on 0.0.0.0:${port}`);
       });
   }
 
