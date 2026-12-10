@@ -890,6 +890,7 @@ export class TelegramCardBot {
 }
 
 import { runDailyUpdate } from "./updatePromos.js";
+import { createWhatsAppWebhookHandler } from "./whatsappWebhook.js";
 
 function scheduleDailyHktReload(catalogue, cardsUrl) {
   const runReload = async () => {
@@ -952,13 +953,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   scheduleDailyHktReload(catalogue, cardsUrl);
 
-  // Health-check & /go/<cardId> click-tracking redirect server
+  // Health-check, WhatsApp /webhook & /go/<cardId> click-tracking redirect server
+  const waWebhook = createWhatsAppWebhookHandler({ botHandler });
   const port = Number(process.env.PORT || 0);
   if (port > 0) {
     http
-      .createServer((req, res) => {
+      .createServer(async (req, res) => {
         try {
           const reqUrl = new URL(req.url || "/", `http://localhost:${port}`);
+
+          // 1. WhatsApp Cloud API Webhook (GET verify / POST messages)
+          if (await waWebhook.handleRequest(req, res, reqUrl)) {
+            return;
+          }
+
+          // 2. Referral click-tracking redirect (/go/<cardId>)
           if (reqUrl.pathname.startsWith("/go/")) {
             const cardId = decodeURIComponent(reqUrl.pathname.slice(4)).replace(/\/.*$/, "");
             const card = catalogue.getCardById(cardId);
@@ -978,21 +987,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
             return;
           }
         } catch (err) {
-          console.error("Redirect handler error:", err.message);
+          console.error("HTTP handler error:", err.message);
         }
 
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(
           JSON.stringify({
             status: "ok",
-            mode: "telegram_polling",
+            mode: "telegram_and_whatsapp",
+            whatsapp_configured: waWebhook.isConfigured(),
             cards_loaded: catalogue.getAllCards().length,
             last_updated: catalogue.meta?.last_updated || null,
           })
         );
       })
       .listen(port, "0.0.0.0", () => {
-        console.log(`Health & redirect server listening on 0.0.0.0:${port}`);
+        console.log(`Health, WhatsApp /webhook & /go/ server listening on 0.0.0.0:${port}`);
       });
   }
 
