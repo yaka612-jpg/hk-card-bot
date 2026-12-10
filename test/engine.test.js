@@ -1,0 +1,208 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import { BotDatabase } from "../src/db.js";
+import { CardCatalogue } from "../src/cardCatalogue.js";
+import { CardBotHandler } from "../src/botLogic.js";
+
+function createTestBot() {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "hk-card-bot-"));
+  const db = new BotDatabase(path.join(tmpDir, "test.sqlite"));
+  const catalogue = new CardCatalogue(
+    path.resolve(process.cwd(), "data/hk_cards.json")
+  );
+  const bot = new CardBotHandler({ db, catalogue });
+  return { bot, db, catalogue, tmpDir };
+}
+
+test("catalogue loads HK banks and cards with fuzzy alias search", () => {
+  const { catalogue, db } = createTestBot();
+  assert.ok(catalogue.getAllCards().length >= 30);
+  assert.ok(catalogue.listBanks().length >= 12);
+
+  const redMatches = catalogue.searchCards("匯豐紅卡");
+  assert.equal(redMatches[0].id, "hsbc_red");
+
+  const wakuMatches = catalogue.searchCards("wakuwaku");
+  assert.equal(wakuMatches[0].id, "aeon_wakuwaku");
+
+  db.close();
+});
+
+test("user can add cards, query best card for spending, and receive upgrade recommendation", () => {
+  const { bot, db } = createTestBot();
+  const userId = "85291234567";
+
+  const addReply = bot.handleMessage(userId, "加卡 滙豐紅卡, 渣打smart, earnmore");
+  assert.match(addReply, /滙豐 Red 信用卡/);
+  assert.match(addReply, /渣打 Smart 信用卡/);
+  assert.match(addReply, /安信 EarnMORE 銀聯卡/);
+
+  // Online shopping $2000 -> HSBC Red (4%) beats EarnMORE (2%) and Smart (0.56%)
+  // And should recommend unowned higher-rate online cards like WAKUWAKU (6%) or sim (8%)
+  const onlineReply = bot.handleMessage(userId, "網購 $2000");
+  assert.match(onlineReply, /🥇 \*滙豐 Red 信用卡\*/);
+  assert.match(onlineReply, /新卡推介/);
+
+  // ParknShop $400 -> SC Smart (5%) beats HSBC Red (2%) and EarnMORE (2%)
+  const parknshopReply = bot.handleMessage(userId, "百佳買 $400");
+  assert.match(parknshopReply, /🥇 \*渣打 Smart 信用卡\*/);
+
+  // Japan trip $5000 -> EarnMORE (2%, 0% FX fee) beats HSBC Red (1% - 1.95% FX fee)
+  const japanReply = bot.handleMessage(userId, "去日本旅行碌 $5000");
+  assert.match(japanReply, /🥇 \*安信 EarnMORE 銀聯卡\*/);
+  assert.match(japanReply, /免外幣手續費/);
+
+  // Portfolio recommendation should suggest high-rebate cards for gaps (e.g. dining/overseas)
+  const recReply = bot.handleMessage(userId, "推介");
+  assert.match(recReply, /為你度身訂造嘅信用卡推介/);
+  assert.match(recReply, /申請／推薦連結/);
+
+  db.close();
+});
+
+test("Telegram bot HTML formatter and interactive bank/card toggle keyboards work", async () => {
+  const { TelegramCardBot, toTelegramHtml } = await import("../src/telegramBot.js");
+  const { bot, db, catalogue } = createTestBot();
+  const tgBot = new TelegramCardBot({
+    token: "dummy",
+    db,
+    catalogue,
+    botHandler: bot,
+  });
+
+  const html = toTelegramHtml("*滙豐 Red* (`加卡`) https://example.com/apply/hsbc_red <test>");
+  assert.equal(
+    html,
+    "<b>滙豐 Red</b> (<code>加卡</code>) https://example.com/apply/hsbc_red &lt;test&gt;"
+  );
+
+  const userId = "tg_12345";
+  const banksKb = tgBot.buildBanksInlineKeyboard(userId);
+  assert.ok(banksKb.inline_keyboard.length >= 5);
+
+  // Bank 0 is HSBC; toggle hsbc_red on and verify checkmark appears
+  db.addUserCard(userId, "hsbc_red");
+  const { markup } = tgBot.buildBankCardsInlineKeyboard(userId, 0);
+  const redButton = markup.inline_keyboard.flat().find((b) => b.text.includes("滙豐 Red"));
+  assert.ok(redButton.text.startsWith("✅"));
+
+  db.close();
+});
+
+test("BEA GOAL mobile payment 4.4% (with supermarket exclusion), HSBC VS 最紅自主獎賞, and SC Cathay 3 tiers", () => {
+  const { bot, db, catalogue } = createTestBot();
+  const userId = "85299998888";
+
+  // 1. BEA GOAL mobile payment ("手機付款") -> 4.4%
+  bot.handleMessage(userId, "加卡 東亞goal");
+  const mobileReply = bot.handleMessage(userId, "手機付款 $500");
+  assert.match(mobileReply, /東亞銀行 GOAL 信用卡.*4\.40?%/);
+
+  // BEA GOAL mobile payment at supermarket -> excluded (0.4%)
+  const superMobileReply = bot.handleMessage(userId, "百佳用手機付款 $500");
+  assert.match(superMobileReply, /東亞銀行 GOAL 信用卡.*0\.40?%/);
+
+  // 2. HSBC VS selectable bonus ("設定 VS 賞滋味") -> dining 3.6%, overseas 1.6%
+  bot.handleMessage(userId, "設定 VS 賞滋味");
+  const diningReply = bot.handleMessage(userId, "食飯 $500");
+  assert.match(diningReply, /滙豐 Visa Signature 卡.*3\.60?%/);
+
+  // 3. SC Cathay 3 tiers exist and Priority Private earns $2/里 on dining
+  assert.ok(catalogue.getCardById("sc_cathay"));
+  assert.ok(catalogue.getCardById("sc_cathay_priority"));
+  assert.ok(catalogue.getCardById("sc_cathay_private"));
+
+  bot.handleMessage(userId, "清空卡");
+  bot.handleMessage(userId, "加卡 渣打國泰綠卡, 渣打國泰黑卡");
+  const cathayDining = bot.handleMessage(userId, "食飯 $1000");
+  assert.match(cathayDining, /🥇 \*渣打國泰 Mastercard – 優先私人理財（黑卡）\*.*\$2\/里/);
+
+  db.close();
+});
+
+import { rankSplitForSpend as _split, parseSpendQuery as _parse } from "../src/rebateEngine.js";
+test("壽司郎 HSBC Red 8% 屬需登記外？不，無需登記即用；VS 自主獎賞屬需登記", () => {
+  const cards = JSON.parse(fs.readFileSync(new URL("../data/hk_cards.json", import.meta.url))).cards;
+  const pick = (ids) => cards.filter((c) => ids.includes(c.id));
+  const spend = _parse("壽司郎 $600");
+  const { ready, boosted } = _split(pick(["hsbc_red", "hsbc_vs"]), spend, { hsbc_vs: "dining" });
+  assert.equal(ready[0].card.id, "hsbc_red");
+  assert.equal(ready[0].grossRate, 0.08);
+  assert.ok(boosted.some((r) => r.card.id === "hsbc_vs"));
+});
+
+test("pre-selected payment methods filter card compatibility and bonus rules accurately", async () => {
+  const { TelegramCardBot } = await import("../src/telegramBot.js");
+  const { bot, db, catalogue } = createTestBot();
+  const userId = "tg_paytest";
+
+  // Add HSBC Red (MC), BoCom Credit (Visa, Apple Pay 5%), BEA GOAL (MC, Apple/Google Pay 4.4%), AMEX Explorer (AMEX)
+  bot.handleMessage(userId, "加卡 hsbc red, 交通銀行信用卡, 東亞goal, amex explorer");
+
+  // 1. User pre-selects Android methods (Google Pay + contactless, NO Apple Pay)
+  const setReply = bot.handleMessage(userId, "付款方式 感應式, Google Pay");
+  assert.match(setReply, /感應式拍卡/);
+  assert.match(setReply, /Google Pay/);
+
+  // Ask "手機付款 $500": BEA GOAL (4.4% Google Pay) should work, BoCom (Apple Pay only 5%) should NOT trigger 5%
+  const androidReply = bot.handleMessage(userId, "手機付款 $500");
+  assert.match(androidReply, /東亞銀行 GOAL 信用卡.*4\.40?%/);
+  assert.doesNotMatch(androidReply, /交通銀行信用卡.*5%/);
+
+  // 2. Explicit AlipayHK at Sushiro: HSBC Red 8% excludes AlipayHK; AMEX doesn't support AlipayHK
+  const alipaySushiro = bot.handleMessage(userId, "用支付寶食壽司郎 $600");
+  assert.doesNotMatch(alipaySushiro, /滙豐 Red 信用卡.*8%/);
+  assert.match(alipaySushiro, /指定付款方式：AlipayHK/);
+
+  // 3. Telegram inline keyboard for payment methods renders all 7 toggles
+  const tgBot = new TelegramCardBot({ token: "dummy", db, catalogue, botHandler: bot });
+  const pmKb = tgBot.buildPaymentMethodsInlineKeyboard(userId);
+  const allButtons = pmKb.inline_keyboard.flat();
+  const appleBtn = allButtons.find((b) => b.callback_data === "paytoggle:apple_pay");
+  const googleBtn = allButtons.find((b) => b.callback_data === "paytoggle:google_pay");
+  assert.ok(appleBtn.text.startsWith("⬜"));
+  assert.ok(googleBtn.text.startsWith("✅"));
+
+  db.close();
+});
+
+test("今日帶咩卡 tracks in-phone and physical cards and recommends what to carry", async () => {
+  const { TelegramCardBot } = await import("../src/telegramBot.js");
+  const { bot, db, catalogue } = createTestBot();
+  const userId = "tg_carrytest";
+
+  // Add SC Smart (supermarket 5%), HSBC Red (Sushiro 8%), BEA JCB Platinum (contactless 10% physical only)
+  bot.handleMessage(userId, "加卡 渣打smart, hsbc red, 東亞jcb");
+
+  // Put SC Smart in phone, leave BEA JCB and HSBC Red not in phone
+  db.setUserCardCarry(userId, "sc_smart", { inPhone: true, carryPhysical: false });
+  db.setUserCardCarry(userId, "hsbc_red", { inPhone: false, carryPhysical: true });
+
+  // Ask "今日帶咩卡" -> SC Smart should appear under phoneReady; BEA JCB should be recommended to carry physically
+  const carryReply = bot.handleMessage(userId, "今日帶咩卡");
+  assert.match(carryReply, /已入電話（1 張）：\*渣打 Smart 信用卡/);
+  assert.match(carryReply, /隨身拎住（1 張）：\*滙豐 Red 信用卡/);
+  assert.match(carryReply, /建議隨身帶實體卡/);
+  assert.match(carryReply, /東亞銀行 JCB 白金卡.*記得帶/);
+  assert.match(carryReply, /電話已經夠用/);
+  assert.match(carryReply, /渣打 Smart 信用卡/);
+
+  // Spend query should show carry status badges
+  const sushiroReply = bot.handleMessage(userId, "壽司郎 $600");
+  assert.match(sushiroReply, /滙豐 Red 信用卡\* `👛隨身`/);
+
+  // Telegram carry toggle keyboard marks JCB as physical-only when editing in_phone
+  const tgBot = new TelegramCardBot({ token: "dummy", db, catalogue, botHandler: bot });
+  const phoneKb = tgBot.buildCarryToggleInlineKeyboard(userId, "in_phone");
+  const buttons = phoneKb.inline_keyboard.flat();
+  const smartBtn = buttons.find((b) => b.callback_data === "carrytoggle:in_phone:sc_smart");
+  const jcbBtn = buttons.find((b) => b.callback_data === "carrytoggle:in_phone:bea_jcb_platinum");
+  assert.ok(smartBtn.text.startsWith("✅"));
+  assert.match(jcbBtn.text, /只限實體/);
+
+  db.close();
+});

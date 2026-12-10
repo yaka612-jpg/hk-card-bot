@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hk-card-telegram-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: TG_BOT_TOKEN
+        sync: false
+      - key: DATABASE_PATH
+        value: ./data/bot.sqlite
+      - key: GEMINI_API_KEY
+        sync: false

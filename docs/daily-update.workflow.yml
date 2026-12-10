@@ -1,0 +1,42 @@
+name: Daily HK Card Promo Update (08:00 HKT)
+
+on:
+  schedule:
+    # 00:00 UTC = 08:00 Hong Kong Time (UTC+8)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-promos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run daily promo updater
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node src/updatePromos.js
+
+      - name: Verify data integrity with unit tests
+        run: npm test
+
+      - name: Commit & push updated promo data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/hk_cards.json data/promo_feed_log.json
+          if git diff --cached --quiet; then
+            echo "No promo changes today."
+          else
+            git commit -m "chore(promos): daily 08:00 HKT auto-update"
+            git push
+          fi

@@ -1,0 +1,17 @@
+{
+  "name": "hk-card-bot",
+  "version": "1.1.0",
+  "description": "Hong Kong Credit Card Rebate & Recommendation Bot (Telegram & WhatsApp)",
+  "type": "module",
+  "scripts": {
+    "start": "node src/telegramBot.js",
+    "start:telegram": "node src/telegramBot.js",
+    "start:whatsapp": "node src/whatsappCloudServer.js",
+    "cli": "node src/cli.js",
+    "update:promos": "node src/updatePromos.js",
+    "test": "node --test test/engine.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

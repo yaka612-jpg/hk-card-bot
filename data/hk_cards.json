@@ -1,0 +1,4170 @@
+{
+  "meta": {
+    "region": "HK",
+    "currency": "HKD",
+    "last_updated": "2026-12 (已校對全港各大銀行官網及小斯/里先生/HKCashRebate)",
+    "disclaimer": "信用卡回贈條款、上限及最低簽賬要求會隨銀行推廣期變動，實際回贈以發卡銀行最新條款為準。"
+  },
+  "cards": [
+    {
+      "id": "hsbc_red",
+      "bank": {
+        "zh": "滙豐",
+        "en": "HSBC"
+      },
+      "name": {
+        "zh": "滙豐 Red 信用卡",
+        "en": "HSBC Red Credit Card"
+      },
+      "aliases": [
+        "red",
+        "hsbc red",
+        "紅卡",
+        "滙豐紅卡",
+        "匯豐red",
+        "匯豐紅卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [],
+          "merchants": [
+            "壽司郎",
+            "sushiro",
+            "譚仔",
+            "三哥",
+            "雲南米線",
+            "bakehouse",
+            "decathlon",
+            "namco",
+            "taito",
+            "sephora",
+            "@cosme",
+            "cosme",
+            "3coins",
+            "迪卡儂",
+            "絲芙蘭"
+          ],
+          "rate": 0.08,
+          "monthly_cap_spend": 1250,
+          "note": "指定本地商戶（壽司郎、譚仔/三哥、Bakehouse、Decathlon、NAMCO、TAITO、Sephora、@cosme、3COINS）每月首 $1,250 享 8%，其後 0.4%；只限實體店刷卡／Apple Pay／Google Pay，不包括 AlipayHK／微信支付、百貨公司專櫃及 outlet",
+          "payment_methods": [
+            "contactless",
+            "apple_pay",
+            "google_pay"
+          ],
+          "exclude_payment_methods": [
+            "alipay",
+            "wechat_pay"
+          ]
+        },
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 10000,
+          "note": "網上簽賬每月首 $10,000 享 4%，其後 0.4%"
+        },
+        {
+          "categories": [
+            "dining",
+            "entertainment",
+            "travel",
+            "overseas",
+            "local_retail",
+            "supermarket"
+          ],
+          "rate": 0.004,
+          "note": "一般簽賬 0.4%（Reward+ 麥當勞單筆滿 $30 另有印花）"
+        }
+      ],
+      "highlights": "網購 4%（首 $10,000/月）；壽司郎、譚仔、Sephora 等指定商戶 8%（首 $1,250/月）；永久免年費",
+      "referral_url": "https://example.com/apply/hsbc_red",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hsbc_vs",
+      "bank": {
+        "zh": "滙豐",
+        "en": "HSBC"
+      },
+      "name": {
+        "zh": "滙豐 Visa Signature 卡",
+        "en": "HSBC Visa Signature Card"
+      },
+      "aliases": [
+        "vs",
+        "hsbc vs",
+        "visa signature",
+        "滙豐vs",
+        "匯豐vs",
+        "賞滋味"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費（可致電豁免）",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "selectable_bonus": {
+        "prompt": "請揀選你「最紅自主獎賞」5X 全投嘅類別（該類別享 3.6%，其餘 4 大類別享 1.6%）：",
+        "chosen_rate": 0.036,
+        "other_eligible_rate": 0.016,
+        "monthly_cap_spend": 8333,
+        "options": [
+          {
+            "key": "dining",
+            "label": "🍽️ 賞滋味（餐飲）",
+            "categories": [
+              "dining"
+            ]
+          },
+          {
+            "key": "overseas",
+            "label": "✈️ 賞世界（海外／外幣）",
+            "categories": [
+              "overseas",
+              "travel"
+            ]
+          },
+          {
+            "key": "supermarket",
+            "label": "🛒 賞家居（超市／家居）",
+            "categories": [
+              "supermarket"
+            ]
+          },
+          {
+            "key": "local_retail",
+            "label": "🛍️ 賞購物（購物／百貨）",
+            "categories": [
+              "local_retail"
+            ]
+          },
+          {
+            "key": "entertainment",
+            "label": "🎬 賞享受（娛樂／消閒）",
+            "categories": [
+              "entertainment"
+            ]
+          }
+        ],
+        "requires_registration": true,
+        "action": "須於 Reward+ App／網頁登記「最紅自主獎賞」（約 3 個工作天生效，每年首 $100,000 合資格簽賬）"
+      },
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas",
+            "travel",
+            "supermarket",
+            "local_retail",
+            "entertainment"
+          ],
+          "rate": 0.016,
+          "note": "五大「最紅自主獎賞」類別基本 1.6%（尚未設定自選 5X 類別；設定後該類別可享 3.6%）"
+        }
+      ],
+      "highlights": "配合「最紅自主獎賞」全投自選類別高達 3.6%，其餘四大類別 1.6%，可換里數低至 $2.78/里",
+      "referral_url": "https://example.com/apply/hsbc_vs",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hsbc_everymile",
+      "bank": {
+        "zh": "滙豐",
+        "en": "HSBC"
+      },
+      "name": {
+        "zh": "滙豐 EveryMile 信用卡",
+        "en": "HSBC EveryMile Credit Card"
+      },
+      "aliases": [
+        "everymile",
+        "hsbc everymile",
+        "em",
+        "匯豐em"
+      ],
+      "network": "Visa",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費，其後年簽 $80,000 免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.02,
+      "rules": [
+        {
+          "categories": [
+            "travel",
+            "dining",
+            "transport"
+          ],
+          "merchants": [
+            "咖啡",
+            "starbucks",
+            "pacific coffee",
+            "uber",
+            "的士",
+            "九巴",
+            "港鐵",
+            "klook",
+            "agoda",
+            "trip.com",
+            "expedia",
+            "國泰"
+          ],
+          "rate": 0.05,
+          "miles_rate": 2,
+          "note": "指定日常/旅遊商戶低至 $2/里（以每里約 $0.1 估算約 5%）",
+          "requires_registration": true,
+          "action": "需配合銀行指定推廣／登記"
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.04,
+          "miles_rate": 2.5,
+          "note": "外幣簽賬配合推廣可低至 $2/里（基本 $5/里）",
+          "requires_registration": true,
+          "action": "需配合銀行指定推廣／登記"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "online",
+            "supermarket"
+          ],
+          "rate": 0.02,
+          "miles_rate": 5,
+          "note": "本地一般簽賬 $5/里"
+        }
+      ],
+      "highlights": "儲里數神卡，指定商戶 $2/里、基本 $5/里，每年送 6 次免費機場貴賓室",
+      "referral_url": "https://example.com/apply/hsbc_everymile",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hsbc_pulse",
+      "bank": {
+        "zh": "滙豐",
+        "en": "HSBC"
+      },
+      "name": {
+        "zh": "滙豐銀聯雙幣鑽石信用卡 (Pulse)",
+        "en": "HSBC Pulse UnionPay Dual Currency Diamond"
+      },
+      "aliases": [
+        "pulse",
+        "hsbc pulse",
+        "滙豐銀聯",
+        "匯豐銀聯",
+        "北上卡"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "travel"
+          ],
+          "merchants": [
+            "內地",
+            "大陸",
+            "深圳",
+            "澳門",
+            "微信",
+            "支付寶",
+            "wechat",
+            "alipay",
+            "美團",
+            "山姆"
+          ],
+          "rate": 0.044,
+          "monthly_cap_spend": 8333,
+          "note": "內地及澳門簽賬免外幣手續費，連最紅自主獎賞及額外獎賞高達 4.4%"
+        },
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "rate": 0.024,
+          "note": "透過二維碼/雲閃付流動支付享額外 2%（需留意上限）",
+          "payment_methods": [
+            "apple_pay",
+            "unionpay_app"
+          ]
+        }
+      ],
+      "highlights": "北上及澳門消費神卡，免外幣手續費兼享高達 4.4% 回贈",
+      "referral_url": "https://example.com/apply/hsbc_pulse",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "hsbc_platinum",
+      "bank": {
+        "zh": "滙豐",
+        "en": "HSBC"
+      },
+      "name": {
+        "zh": "滙豐 easy 信用卡（原白金 Visa）",
+        "en": "HSBC easy Credit Card (Platinum Visa)"
+      },
+      "aliases": [
+        "hsbc easy",
+        "滙豐easy",
+        "匯豐easy",
+        "easy卡",
+        "hsbc platinum",
+        "滙豐白金",
+        "匯豐白金"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "selectable_bonus": {
+        "prompt": "請揀選你「最紅自主獎賞」5X 全投嘅類別（該類別享 2.4%，其餘類別 0.4%）：",
+        "chosen_rate": 0.024,
+        "other_eligible_rate": 0.004,
+        "monthly_cap_spend": 8333,
+        "options": [
+          {
+            "key": "dining",
+            "label": "🍽️ 賞滋味（餐飲）",
+            "categories": [
+              "dining"
+            ]
+          },
+          {
+            "key": "overseas",
+            "label": "✈️ 賞世界（海外／外幣）",
+            "categories": [
+              "overseas",
+              "travel"
+            ]
+          },
+          {
+            "key": "supermarket",
+            "label": "🛒 賞家居（超市／家居）",
+            "categories": [
+              "supermarket"
+            ]
+          },
+          {
+            "key": "local_retail",
+            "label": "🛍️ 賞購物（購物／百貨）",
+            "categories": [
+              "local_retail"
+            ]
+          },
+          {
+            "key": "entertainment",
+            "label": "🎬 賞享受（娛樂／消閒）",
+            "categories": [
+              "entertainment"
+            ]
+          }
+        ],
+        "requires_registration": true,
+        "action": "須於 Reward+ App／網頁登記「最紅自主獎賞」（約 3 個工作天生效，每年首 $100,000 合資格簽賬）"
+      },
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "supermarket",
+            "overseas",
+            "local_retail",
+            "entertainment"
+          ],
+          "rate": 0.004,
+          "note": "基本 0.4%（設定「最紅自主獎賞」自選 5X 類別後該類別可享 2.4%）"
+        }
+      ],
+      "highlights": "門檻較低嘅滙豐基本卡，可配合最紅自主獎賞自選類別享 2.4%",
+      "referral_url": "https://example.com/apply/hsbc_platinum",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hangseng_mmpower",
+      "bank": {
+        "zh": "恒生",
+        "en": "Hang Seng"
+      },
+      "name": {
+        "zh": "恒生 MMPOWER World Mastercard",
+        "en": "Hang Seng MMPOWER World Mastercard"
+      },
+      "aliases": [
+        "mmpower",
+        "mm",
+        "恒生mm",
+        "恒生mmpower",
+        "mpower"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 10870,
+          "min_monthly_spend": 3000,
+          "note": "須登記＋每月累積簽滿 $3,000，網上零售簽賬享 5% +FUN Dollars（每月額外回贈上限 $500，即上限簽 $10,870）",
+          "requires_registration": true
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 13889,
+          "min_monthly_spend": 3000,
+          "note": "須登記＋每月累積簽滿 $3,000，海外外幣簽賬享 4% +FUN Dollars（每月額外回贈上限 $500，即上限簽 $13,889）",
+          "requires_registration": true
+        }
+      ],
+      "highlights": "網購 5%、海外 4%，每月門檻降至 $3,000、上限高達 $10,870，永久免年費",
+      "referral_url": "https://example.com/apply/hangseng_mmpower",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hangseng_travel_plus",
+      "bank": {
+        "zh": "恒生",
+        "en": "Hang Seng"
+      },
+      "name": {
+        "zh": "恒生 Travel+ Visa Signature 卡",
+        "en": "Hang Seng Travel+ Visa Signature Card"
+      },
+      "aliases": [
+        "travel+",
+        "travel plus",
+        "恒生travel+",
+        "恒生travel plus"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "merchants": [
+            "日本",
+            "東京",
+            "大阪",
+            "京都",
+            "沖繩",
+            "韓國",
+            "首爾",
+            "泰國",
+            "曼谷",
+            "新加坡",
+            "澳洲"
+          ],
+          "rate": 0.07,
+          "monthly_cap_spend": 7576,
+          "min_monthly_spend": 6000,
+          "note": "須登記＋每月簽滿 $6,000，日/韓/泰/新/澳實體外幣簽賬高達 7%（上限簽 $7,576）",
+          "requires_registration": true
+        },
+        {
+          "categories": [
+            "overseas",
+            "dining"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 10870,
+          "min_monthly_spend": 6000,
+          "note": "須登記＋每月簽滿 $6,000，其他實體外幣及本地餐飲享 5%（上限簽 $10,870）",
+          "requires_registration": true
+        }
+      ],
+      "highlights": "去日本、韓國、泰國旅行必備！指定國家外幣高達 7% 回贈，本地食飯亦有 5%",
+      "referral_url": "https://example.com/apply/hangseng_travel_plus",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hangseng_enjoy",
+      "bank": {
+        "zh": "恒生",
+        "en": "Hang Seng"
+      },
+      "name": {
+        "zh": "恒生 enJoy 卡",
+        "en": "Hang Seng enJoy Card"
+      },
+      "aliases": [
+        "enjoy",
+        "恒生enjoy",
+        "yuu卡",
+        "惠康卡",
+        "萬寧卡"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "dining"
+          ],
+          "merchants": [
+            "美心",
+            "元氣",
+            "千兩",
+            "kfc",
+            "pizza hut",
+            "starbucks",
+            "東海堂"
+          ],
+          "rate": 0.02,
+          "note": "yuu 特約餐飲商戶享 4X 積分（等值 2%）"
+        },
+        {
+          "categories": [
+            "supermarket",
+            "local_retail"
+          ],
+          "merchants": [
+            "惠康",
+            "market place",
+            "萬寧",
+            "7-eleven",
+            "7-11",
+            "ikea",
+            "宜家"
+          ],
+          "rate": 0.015,
+          "note": "yuu 特約零售商戶享 3X 積分（等值 1.5%），指定日子更有 92 折"
+        }
+      ],
+      "highlights": "常去惠康、萬寧、7-11、IKEA、美心必備，每月指定日子有 92 折優惠",
+      "referral_url": "https://example.com/apply/hangseng_enjoy",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "sc_smart",
+      "bank": {
+        "zh": "渣打",
+        "en": "Standard Chartered"
+      },
+      "name": {
+        "zh": "渣打 Smart 信用卡",
+        "en": "Standard Chartered Smart Card"
+      },
+      "aliases": [
+        "smart",
+        "sc smart",
+        "渣打smart",
+        "渣打聰明卡"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0,
+      "base_rate": 0.0056,
+      "rules": [
+        {
+          "categories": [
+            "supermarket",
+            "local_retail",
+            "online",
+            "entertainment",
+            "dining"
+          ],
+          "merchants": [
+            "百佳",
+            "fusion",
+            "taste",
+            "759",
+            "阿信屋",
+            "donki",
+            "ok便利店",
+            "屈臣氏",
+            "屈臣氏網店",
+            "hkTVmall",
+            "klook",
+            "麥當勞",
+            "netflix",
+            "spotify",
+            "disney+",
+            "deliveroo",
+            "foodpanda",
+            "decathlon"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 5000,
+          "min_monthly_spend": 4000,
+          "note": "特約商戶（百佳/759/Donki/HKTVmall/麥當勞/Netflix等）5% 回贈（需留意每月最低簽賬要求及年度上限）"
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.0056,
+          "note": "永久免 1.95% 外幣手續費，適合細額外幣或海外簽賬"
+        }
+      ],
+      "highlights": "百佳、759、Donki、HKTVmall、麥當勞等日常商戶 5% 回贈，兼永久免外幣手續費",
+      "referral_url": "https://example.com/apply/sc_smart",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "sc_simply_cash",
+      "bank": {
+        "zh": "渣打",
+        "en": "Standard Chartered"
+      },
+      "name": {
+        "zh": "渣打 Simply Cash Visa 卡",
+        "en": "Standard Chartered Simply Cash Visa Card"
+      },
+      "aliases": [
+        "simply cash",
+        "sc simply cash",
+        "渣打simply cash",
+        "sc cash"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費（可致電豁免）",
+      "fx_fee": 0.0195,
+      "base_rate": 0.015,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.02,
+          "note": "外幣簽賬無上限 2% 現金回贈（未扣 1.95% 手續費）"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "supermarket",
+            "travel",
+            "mobile_pay",
+            "octopus_aavs"
+          ],
+          "rate": 0.015,
+          "note": "本地簽賬無上限 1.5% 現金回贈，冇門檻冇上限"
+        }
+      ],
+      "highlights": "本地 1.5%、外幣 2% 無上限無門檻，大額簽賬／懶人必備百搭卡",
+      "referral_url": "https://example.com/apply/sc_simply_cash",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "sc_cathay",
+      "bank": {
+        "zh": "渣打",
+        "en": "Standard Chartered"
+      },
+      "name": {
+        "zh": "渣打國泰 Mastercard（綠卡／基本版）",
+        "en": "Standard Chartered Cathay Mastercard"
+      },
+      "aliases": [
+        "sc cathay",
+        "渣打國泰",
+        "渣打國泰綠卡",
+        "國泰綠卡",
+        "國泰卡",
+        "asia miles卡",
+        "sc國泰"
+      ],
+      "network": "Mastercard",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費（其後 $2,000，可申請豁免）",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0167,
+      "rules": [
+        {
+          "categories": [
+            "travel"
+          ],
+          "merchants": [
+            "國泰",
+            "cathay",
+            "hk express",
+            "香港快運"
+          ],
+          "rate": 0.05,
+          "miles_rate": 2,
+          "note": "國泰及 HK Express 簽賬低至 $2/里"
+        },
+        {
+          "categories": [
+            "dining",
+            "overseas",
+            "online"
+          ],
+          "rate": 0.025,
+          "miles_rate": 4,
+          "note": "食肆、網上及海外簽賬 $4/里"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "supermarket"
+          ],
+          "rate": 0.0167,
+          "miles_rate": 6,
+          "note": "其他本地合資格簽賬 $6/里"
+        }
+      ],
+      "highlights": "入門儲 Asia Miles 主力卡！食飯/網購/海外 $4/里，買國泰機票 $2/里，自動入賬免手續費",
+      "referral_url": "https://example.com/apply/sc_cathay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "sc_cathay_priority",
+      "bank": {
+        "zh": "渣打",
+        "en": "Standard Chartered"
+      },
+      "name": {
+        "zh": "渣打國泰 Mastercard – 優先理財（藍卡）",
+        "en": "SC Cathay Mastercard - Priority Banking"
+      },
+      "aliases": [
+        "sc cathay priority",
+        "渣打國泰優先理財",
+        "國泰優先理財",
+        "國泰藍卡",
+        "渣打國泰藍卡",
+        "priority cathay"
+      ],
+      "network": "Mastercard",
+      "reward_type": "miles",
+      "annual_fee": "優先理財客戶免年費（否則 $4,000）",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0167,
+      "rules": [
+        {
+          "categories": [
+            "travel"
+          ],
+          "merchants": [
+            "國泰",
+            "cathay",
+            "hk express",
+            "香港快運"
+          ],
+          "rate": 0.05,
+          "miles_rate": 2,
+          "note": "國泰及 HK Express 簽賬 $2/里（每年送 4 張國泰商務貴賓室券）"
+        },
+        {
+          "categories": [
+            "dining",
+            "overseas",
+            "online"
+          ],
+          "rate": 0.025,
+          "miles_rate": 4,
+          "note": "食肆、網上及海外簽賬 $4/里（尊享優先理財交稅及推廣額外里數優惠）"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "supermarket"
+          ],
+          "rate": 0.0167,
+          "miles_rate": 6,
+          "note": "其他本地合資格簽賬 $6/里"
+        }
+      ],
+      "highlights": "優先理財專屬藍卡！食飯/網購/海外 $4/里，每年送 4 次國泰商務貴賓室及優先登機",
+      "referral_url": "https://example.com/apply/sc_cathay_priority",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "sc_cathay_private",
+      "bank": {
+        "zh": "渣打",
+        "en": "Standard Chartered"
+      },
+      "name": {
+        "zh": "渣打國泰 Mastercard – 優先私人理財（黑卡）",
+        "en": "SC Cathay Mastercard - Priority Private"
+      },
+      "aliases": [
+        "sc cathay private",
+        "渣打國泰優先私人理財",
+        "國泰黑卡",
+        "渣打國泰黑卡",
+        "priority private cathay"
+      ],
+      "network": "Mastercard",
+      "reward_type": "miles",
+      "annual_fee": "優先私人理財客戶免年費（否則 $8,000）",
+      "fx_fee": 0.0195,
+      "base_rate": 0.025,
+      "rules": [
+        {
+          "categories": [
+            "travel",
+            "dining",
+            "overseas",
+            "online"
+          ],
+          "rate": 0.05,
+          "miles_rate": 2,
+          "note": "食肆、網上、海外、國泰及 HK Express 簽賬全面 $2/里！"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "supermarket"
+          ],
+          "rate": 0.025,
+          "miles_rate": 4,
+          "note": "其他本地合資格簽賬 $4/里（比普通版及優先理財版快 50%）"
+        }
+      ],
+      "highlights": "頂級儲里數黑卡！食飯/網購/海外全部 $2/里、本地一般簽賬 $4/里，送 10 張國泰貴賓室券",
+      "referral_url": "https://example.com/apply/sc_cathay_private",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "citi_cash_back",
+      "bank": {
+        "zh": "花旗",
+        "en": "Citi"
+      },
+      "name": {
+        "zh": "Citi Cash Back 信用卡",
+        "en": "Citi Cash Back Card"
+      },
+      "aliases": [
+        "citi cash back",
+        "citibank cash back",
+        "花旗cash back",
+        "citi cb"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas",
+            "travel"
+          ],
+          "merchants": [
+            "酒店",
+            "hotel"
+          ],
+          "rate": 0.02,
+          "note": "本地食肆、酒店及外幣簽賬無上限 2% 現金回贈"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "online",
+            "supermarket"
+          ],
+          "rate": 0.01,
+          "note": "其他本地簽賬無上限 1%"
+        }
+      ],
+      "highlights": "食飯、酒店、外幣無上限 2%，無需登記、自動回贈",
+      "referral_url": "https://example.com/apply/citi_cash_back",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "citi_rewards",
+      "bank": {
+        "zh": "花旗",
+        "en": "Citi"
+      },
+      "name": {
+        "zh": "Citi Rewards 信用卡",
+        "en": "Citi Rewards Card"
+      },
+      "aliases": [
+        "citi rewards",
+        "花旗rewards",
+        "citi銀聯"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "local_retail",
+            "online",
+            "entertainment",
+            "mobile_pay"
+          ],
+          "rate": 0.03,
+          "note": "2026 推廣：本地、全球及網上購物與娛樂消費享高達 3% 積分回贈，積分永久有效",
+          "requires_registration": true,
+          "action": "需登記 2026 推廣（至 2026-12-31）"
+        }
+      ],
+      "highlights": "本地、海外及網上購物娛樂高達 3% 積分回贈，積分永不過期",
+      "referral_url": "https://example.com/apply/citi_rewards",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "citi_premiermiles",
+      "bank": {
+        "zh": "花旗",
+        "en": "Citi"
+      },
+      "name": {
+        "zh": "Citi PremierMiles 信用卡",
+        "en": "Citi PremierMiles Card"
+      },
+      "aliases": [
+        "citi pm",
+        "premiermiles",
+        "花旗pm"
+      ],
+      "network": "Visa",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0125,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.0333,
+          "miles_rate": 3,
+          "note": "海外外幣簽賬 $3/里（每月簽滿 $20,000）或 $4/里"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online"
+          ],
+          "rate": 0.0125,
+          "miles_rate": 8,
+          "note": "本地簽賬 $8/里，積分永不過期兼送免費機場貴賓室"
+        }
+      ],
+      "highlights": "海外簽賬低至 $3/里，每年送 12 次免費機場貴賓室及旅遊保險",
+      "referral_url": "https://example.com/apply/citi_premiermiles",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "citi_the_club",
+      "bank": {
+        "zh": "花旗",
+        "en": "Citi"
+      },
+      "name": {
+        "zh": "Citi The Club 信用卡",
+        "en": "Citi The Club Credit Card"
+      },
+      "aliases": [
+        "citi the club",
+        "the club",
+        "club卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "local_retail",
+            "online",
+            "entertainment",
+            "travel"
+          ],
+          "merchants": [
+            "csl",
+            "1010",
+            "網上行",
+            "now tv",
+            "the club",
+            "klook",
+            "kkday",
+            "agoda",
+            "expedia"
+          ],
+          "rate": 0.04,
+          "note": "指定商戶（HKT/csl/網上行/The Club 等）4% Club 積分回贈"
+        }
+      ],
+      "highlights": "交電話費／寬頻費（csl、1O1O、網上行）及 The Club 網購 4% 回贈",
+      "referral_url": "https://example.com/apply/citi_the_club",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "citi_hktvmall",
+      "bank": {
+        "zh": "花旗",
+        "en": "Citi"
+      },
+      "name": {
+        "zh": "Citi HKTVmall 信用卡",
+        "en": "Citi HKTVmall Card"
+      },
+      "aliases": [
+        "citi hktvmall",
+        "hktvmall卡",
+        "hktv卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "online",
+            "supermarket"
+          ],
+          "merchants": [
+            "hktvmall",
+            "hktv"
+          ],
+          "rate": 0.05,
+          "note": "逢星期四 HKTVmall 95 折（變相 5% 折扣），另可賺 Mall Dollar"
+        }
+      ],
+      "highlights": "HKTVmall 重度用家必備，逢星期四 95 折＋永久免年費",
+      "referral_url": "https://example.com/apply/citi_hktvmall",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "dbs_eminent",
+      "bank": {
+        "zh": "星展",
+        "en": "DBS"
+      },
+      "name": {
+        "zh": "DBS Eminent Visa Signature 卡",
+        "en": "DBS Eminent Visa Signature Card"
+      },
+      "aliases": [
+        "eminent",
+        "dbs eminent",
+        "星展eminent",
+        "dbs vs"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "medical",
+            "fitness",
+            "sports"
+          ],
+          "merchants": [
+            "診所",
+            "醫院",
+            "睇醫生",
+            "牙醫",
+            "體檢",
+            "健身",
+            "gym",
+            "24/7",
+            "pure",
+            "nike",
+            "adidas",
+            "decathlon"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 8000,
+          "min_single_spend": 300,
+          "note": "餐飲、醫療服務、健身中心及運動服飾單一簽滿 $300 享 5% 回贈（每月上限簽 $8,000）"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "online",
+            "supermarket",
+            "overseas"
+          ],
+          "rate": 0.01,
+          "monthly_cap_spend": 20000,
+          "note": "其他零售簽賬 1%"
+        }
+      ],
+      "highlights": "食飯、睇醫生、交 Gym 費單筆滿 $300 享高達 5% 現金回贈",
+      "referral_url": "https://example.com/apply/dbs_eminent",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "dbs_black_world",
+      "bank": {
+        "zh": "星展",
+        "en": "DBS"
+      },
+      "name": {
+        "zh": "DBS Black World Mastercard",
+        "en": "DBS Black World Mastercard"
+      },
+      "aliases": [
+        "dbs black",
+        "星展黑卡",
+        "black world"
+      ],
+      "network": "Mastercard",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0167,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.025,
+          "miles_rate": 4,
+          "note": "海外簽賬 $4/里"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "supermarket",
+            "octopus_aavs"
+          ],
+          "rate": 0.0167,
+          "miles_rate": 6,
+          "note": "本地簽賬 $6/里（包括八達通自動增值），DBS$ 永不過期兼免手續費換里數"
+        }
+      ],
+      "highlights": "八達通自動增值都有 $6/里，海外 $4/里，可換四大飛行里數計劃",
+      "referral_url": "https://example.com/apply/dbs_black_world",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "dbs_live_fresh",
+      "bank": {
+        "zh": "星展",
+        "en": "DBS"
+      },
+      "name": {
+        "zh": "DBS Live Fresh 信用卡",
+        "en": "DBS Live Fresh Card"
+      },
+      "aliases": [
+        "live fresh",
+        "dbs live fresh",
+        "星展live fresh"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.054,
+          "monthly_cap_spend": 3000,
+          "min_single_spend": 300,
+          "note": "單筆滿 $300，自選本地網購享 5.4%（海外網購高達 6%，每月回贈上限 $150）"
+        }
+      ],
+      "highlights": "2026 升級：本地網購 5.4%、海外網購 6%（單筆滿 $300），學生／小額網購必備",
+      "referral_url": "https://example.com/apply/dbs_live_fresh",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "dbs_compass",
+      "bank": {
+        "zh": "星展",
+        "en": "DBS"
+      },
+      "name": {
+        "zh": "DBS COMPASS VISA",
+        "en": "DBS COMPASS VISA"
+      },
+      "aliases": [
+        "compass",
+        "compass visa",
+        "dbs compass",
+        "百佳卡"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "supermarket"
+          ],
+          "merchants": [
+            "百佳",
+            "fusion",
+            "taste",
+            "屈臣氏",
+            "豐澤"
+          ],
+          "rate": 0.08,
+          "note": "逢每月 2、12、22 號於百佳門市／網店買滿指定金額享 92 折（變相 8% 折扣）"
+        },
+        {
+          "categories": [
+            "supermarket",
+            "local_retail"
+          ],
+          "rate": 0.01,
+          "note": "全港超市及指定商戶 1% COMPASS Dollar"
+        }
+      ],
+      "highlights": "百佳 2/12/22 號 92 折神卡，買餸家庭必備",
+      "referral_url": "https://example.com/apply/dbs_compass",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_sogo_vs",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀崇光 Visa Signature 卡",
+        "en": "BOC SOGO Visa Signature Card"
+      },
+      "aliases": [
+        "sogo",
+        "sogo vs",
+        "中銀sogo",
+        "崇光卡",
+        "boc sogo"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "rate": 0.054,
+          "monthly_cap_spend": 2000,
+          "note": "手機支付（Apple Pay / Google Pay / Huawei Pay）享額外 5%（連基本共 5.4%，每月額外回贈上限 $100）",
+          "payment_methods": [
+            "apple_pay",
+            "google_pay"
+          ]
+        },
+        {
+          "categories": [
+            "local_retail"
+          ],
+          "merchants": [
+            "sogo",
+            "崇光"
+          ],
+          "rate": 0.104,
+          "note": "崇光百貨簽賬連手機支付高達 10.4% 回贈"
+        }
+      ],
+      "highlights": "手機拍卡（Apple Pay / Google Pay）無門檻 5.4% 回贈，行街買嘢超好用",
+      "referral_url": "https://example.com/apply/boc_sogo_vs",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_cheers_vi",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀 Cheers Visa Infinite 卡",
+        "en": "BOC Cheers Visa Infinite Card"
+      },
+      "aliases": [
+        "cheers",
+        "boc cheers",
+        "中銀cheers",
+        "cheers vi"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas"
+          ],
+          "rate": 0.04,
+          "miles_rate": 1.5,
+          "monthly_cap_spend": 10000,
+          "min_monthly_spend": 5000,
+          "note": "每月累積簽滿 $5,000，餐飲及海外簽賬享 10X 積分（4% 現金回贈或 $1.5/里，餐飲上限簽 $10,000）"
+        }
+      ],
+      "highlights": "高階食飯及旅遊卡！餐飲及外幣 4% 現金回贈或低至 $1.5/里，兼享免費機場貴賓室",
+      "referral_url": "https://example.com/apply/boc_cheers_vi",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_chill",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀 Chill World Mastercard",
+        "en": "BOC Chill Card"
+      },
+      "aliases": [
+        "chill",
+        "chill world",
+        "boc chill",
+        "中銀chill",
+        "中銀chill world"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "entertainment",
+            "dining",
+            "local_retail"
+          ],
+          "merchants": [
+            "app store",
+            "google play",
+            "netflix",
+            "spotify",
+            "disney+",
+            "戲院",
+            "百老匯",
+            "英皇戲院",
+            "mcl",
+            "uniqlo",
+            "gu",
+            "ikea",
+            "starbucks",
+            "pacific coffee",
+            "麥當勞"
+          ],
+          "rate": 0.1,
+          "monthly_cap_spend": 1562,
+          "min_monthly_spend": 1500,
+          "note": "每月累積實體簽賬滿 $1,500，Chill 商戶享 10%（每月額外回贈上限 $150）"
+        },
+        {
+          "categories": [
+            "online",
+            "overseas"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 3260,
+          "note": "網上及海外簽賬 5%（每月額外回贈上限 $150，即上限簽 $3,260）"
+        }
+      ],
+      "highlights": "永久免年費，睇戲、Netflix、Spotify、Uniqlo、IKEA 高達 10% 回贈，網購/海外 5%",
+      "referral_url": "https://example.com/apply/boc_chill",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_taobao",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀淘寶 World Mastercard",
+        "en": "BOC Taobao World Mastercard"
+      },
+      "aliases": [
+        "淘寶卡",
+        "boc taobao",
+        "中銀淘寶",
+        "taobao"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "merchants": [
+            "淘寶",
+            "天貓",
+            "taobao",
+            "tmall",
+            "拼多多"
+          ],
+          "rate": 0.03,
+          "note": "淘寶/天貓免 3% 信用卡手續費，變相慳 3%"
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.004,
+          "note": "免 1.95% 海外簽賬手續費"
+        }
+      ],
+      "highlights": "淘寶免 3% 手續費＋永久免年費＋免外幣交易費",
+      "referral_url": "https://example.com/apply/boc_taobao",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_gba",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀大灣區雙幣鑽石卡",
+        "en": "BOC Dual Currency Diamond Card (GBA)"
+      },
+      "aliases": [
+        "中銀大灣區",
+        "boc gba",
+        "大灣區卡"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay",
+            "overseas"
+          ],
+          "merchants": [
+            "內地",
+            "大陸",
+            "深圳",
+            "澳門",
+            "雲閃付",
+            "wechat",
+            "alipay"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 2500,
+          "note": "內地及澳門手機支付（BoC Pay / 雲閃付 / Apple Pay）高達 4% 回贈兼免外幣手續費",
+          "payment_methods": [
+            "apple_pay",
+            "unionpay_app"
+          ]
+        }
+      ],
+      "highlights": "大灣區北上消費 4% 回贈、免外幣手續費",
+      "referral_url": "https://example.com/apply/boc_gba",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "aeon_wakuwaku",
+      "bank": {
+        "zh": "AEON",
+        "en": "AEON"
+      },
+      "name": {
+        "zh": "AEON CARD WAKUWAKU",
+        "en": "AEON CARD WAKUWAKU"
+      },
+      "aliases": [
+        "wakuwaku",
+        "waku",
+        "aeon wakuwaku",
+        "aeon網購"
+      ],
+      "network": "JCB",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.01,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.06,
+          "monthly_cap_spend": 3571,
+          "note": "網上簽賬 6% 現金回贈（無最低簽賬要求，每期結單上限簽 $3,571，額外回贈上限 $200）"
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "merchants": [
+            "日本",
+            "東京",
+            "大阪",
+            "京都",
+            "沖繩",
+            "福岡",
+            "北海道"
+          ],
+          "rate": 0.06,
+          "monthly_cap_spend": 3571,
+          "note": "日本實體簽賬 6% 回贈（JCB 外幣手續費僅 1%，淨賺 5%！與網購共用每月上限）"
+        },
+        {
+          "categories": [
+            "dining"
+          ],
+          "rate": 0.01,
+          "note": "本地餐飲 1%"
+        }
+      ],
+      "highlights": "神級無門檻網購 6%＋日本簽賬 6%（手續費僅 1%），永久免年費",
+      "referral_url": "https://example.com/apply/aeon_wakuwaku",
+      "supported_payments": [
+        "contactless"
+      ]
+    },
+    {
+      "id": "aeon_purple",
+      "bank": {
+        "zh": "AEON",
+        "en": "AEON"
+      },
+      "name": {
+        "zh": "AEON CARD PURPLE",
+        "en": "AEON CARD PURPLE"
+      },
+      "aliases": [
+        "aeon purple",
+        "紫卡",
+        "aeon紫卡"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "dining"
+          ],
+          "rate": 0.06,
+          "monthly_cap_spend": 1786,
+          "note": "「紫賞生活」須於 App 登記，憑 Apple Pay / Google Pay 於本地食肆簽賬享 6%（無下限，每月上限簽 $1,786）",
+          "requires_registration": true,
+          "payment_methods": [
+            "apple_pay",
+            "google_pay"
+          ]
+        },
+        {
+          "categories": [
+            "supermarket",
+            "local_retail"
+          ],
+          "merchants": [
+            "aeon",
+            "吉之島",
+            "living plaza"
+          ],
+          "rate": 0.05,
+          "note": "每月 2 號及 20 號 AEON 感謝日享 95 折（變相 5% 折扣）"
+        }
+      ],
+      "highlights": "食飯用 Apple/Google Pay 無門檻 6%（上限 $1,786）＋AEON 感謝日 95 折，永久免年費",
+      "referral_url": "https://example.com/apply/aeon_purple",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "earnmore",
+      "bank": {
+        "zh": "安信",
+        "en": "PrimeCredit"
+      },
+      "name": {
+        "zh": "安信 EarnMORE 銀聯卡",
+        "en": "PrimeCredit EarnMORE UnionPay Card"
+      },
+      "aliases": [
+        "earnmore",
+        "earn more",
+        "安信earnmore",
+        "安信2%",
+        "銀聯2%"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費（可致電豁免）",
+      "fx_fee": 0,
+      "base_rate": 0.02,
+      "rules": [
+        {
+          "categories": [
+            "octopus_aavs"
+          ],
+          "rate": 0.004,
+          "note": "八達通自動增值為 0.4%（留意：如改用 Apple Pay 手動增值八達通可享 2%！）",
+          "payment_methods": [
+            "octopus"
+          ]
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "supermarket",
+            "overseas",
+            "travel",
+            "mobile_pay"
+          ],
+          "rate": 0.02,
+          "monthly_cap_spend": 12500,
+          "note": "全港及海外簽賬畫一 2% 現金回贈（包括 Apple Pay 手動增值八達通；推廣期內首 $150,000，免外幣手續費）"
+        }
+      ],
+      "highlights": "百搭神卡！一般簽賬及 Apple Pay 手動增值八達通 2%＋免外幣手續費（自動增值為 0.4%）",
+      "referral_url": "https://example.com/apply/earnmore",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "wewa_unionpay",
+      "bank": {
+        "zh": "安信",
+        "en": "PrimeCredit"
+      },
+      "name": {
+        "zh": "安信 WeWa 銀聯卡",
+        "en": "PrimeCredit WeWa UnionPay Card"
+      },
+      "aliases": [
+        "wewa",
+        "安信wewa",
+        "wewa銀聯"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 5556,
+          "min_monthly_spend": 1500,
+          "note": "自選「手機支付」類別，Apple Pay / Google Pay / OmyCard App 享 4%（每月下限 $1,500，上限簽 $5,556）",
+          "payment_methods": [
+            "apple_pay",
+            "unionpay_app"
+          ]
+        },
+        {
+          "categories": [
+            "travel",
+            "entertainment",
+            "overseas"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 5556,
+          "min_monthly_spend": 1500,
+          "note": "旅遊、戲院、主題公園及海外簽賬享 4%（免外幣手續費，每月下限 $1,500）"
+        }
+      ],
+      "highlights": "旅遊、買機票訂酒店、睇戲、主題公園 4% 回贈兼免外幣手續費，迎新禮品豐富",
+      "referral_url": "https://example.com/apply/wewa_unionpay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "mox_credit",
+      "bank": {
+        "zh": "Mox",
+        "en": "Mox Bank"
+      },
+      "name": {
+        "zh": "Mox Credit",
+        "en": "Mox Credit"
+      },
+      "aliases": [
+        "mox",
+        "mox credit",
+        "mox卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "supermarket"
+          ],
+          "merchants": [
+            "百佳",
+            "惠康",
+            "market place",
+            "donki",
+            "aeon",
+            "759",
+            "hktvmall",
+            "萬寧",
+            "屈臣氏"
+          ],
+          "rate": 0.03,
+          "note": "全港超級市場簽賬高達 3% 無上限現金回贈（視乎活期存款要求）"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "overseas",
+            "travel"
+          ],
+          "rate": 0.02,
+          "note": "戶口達指定結餘可享 2% 無上限現金回贈（否則 1%），亦可揀儲 Asia Miles（低至 $4/里）"
+        }
+      ],
+      "highlights": "超市 3% 無上限、一般簽賬達標 2% 無上限，永久免年費，即簽即入賬",
+      "referral_url": "https://example.com/apply/mox_credit",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "bea_world",
+      "bank": {
+        "zh": "東亞",
+        "en": "BEA"
+      },
+      "name": {
+        "zh": "東亞銀行 World Mastercard",
+        "en": "BEA World Mastercard"
+      },
+      "aliases": [
+        "bea world",
+        "東亞world",
+        "東亞黑卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas",
+            "medical",
+            "fitness"
+          ],
+          "rate": 0.05,
+          "miles_rate": 2,
+          "monthly_cap_spend": 10000,
+          "min_monthly_spend": 4000,
+          "note": "須入 App 登記＋每月簽滿 $4,000，食肆、海外、電器、醫療及健身享 5%（12.5X 積分，上限簽 $10,000；不計歐洲實體店）",
+          "requires_registration": true
+        }
+      ],
+      "highlights": "食肆、海外、醫療、健身高達 5% 回贈（每月簽滿 $4,000，上限 $10,000）",
+      "referral_url": "https://example.com/apply/bea_world",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "bea_goal",
+      "bank": {
+        "zh": "東亞",
+        "en": "BEA"
+      },
+      "name": {
+        "zh": "東亞銀行 GOAL 信用卡",
+        "en": "BEA GOAL Credit Card"
+      },
+      "aliases": [
+        "bea goal",
+        "東亞goal",
+        "goal卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "travel",
+            "transport"
+          ],
+          "rate": 0.064,
+          "monthly_cap_spend": 3333,
+          "min_monthly_spend": 2000,
+          "note": "每月簽滿 $2,000，指定旅遊及本地交通享 6.4%（每月額外回贈上限 $200）",
+          "requires_registration": true,
+          "action": "需每月簽滿 $2,000，並按銀行指示登記 GOAL 推廣"
+        },
+        {
+          "categories": [
+            "entertainment"
+          ],
+          "merchants": [
+            "戲院",
+            "百老匯",
+            "英皇戲院",
+            "mcl",
+            "海洋公園",
+            "迪士尼",
+            "唱k",
+            "卡拉ok",
+            "steam",
+            "playstation",
+            "nintendo",
+            "xbox",
+            "netflix",
+            "spotify",
+            "演唱會"
+          ],
+          "rate": 0.054,
+          "monthly_cap_spend": 4000,
+          "min_monthly_spend": 2000,
+          "note": "每月簽滿 $2,000，指定娛樂（戲院/主題公園/卡拉OK/售票）享 5.4%",
+          "requires_registration": true,
+          "action": "需每月簽滿 $2,000，並按銀行指示登記 GOAL 推廣"
+        },
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "exclude_categories": [
+            "supermarket"
+          ],
+          "rate": 0.044,
+          "monthly_cap_spend": 5000,
+          "min_monthly_spend": 2000,
+          "note": "每月簽滿 $2,000，手機付款（Apple Pay / Google Pay）享 4.4%（上限簽 $5,000；留意不計超市／旅行社／政府）",
+          "requires_registration": true,
+          "action": "需每月簽滿 $2,000，並按銀行指示登記 GOAL 推廣",
+          "payment_methods": [
+            "apple_pay",
+            "google_pay"
+          ]
+        },
+        {
+          "categories": [
+            "online"
+          ],
+          "exclude_categories": [
+            "supermarket"
+          ],
+          "rate": 0.044,
+          "monthly_cap_spend": 5000,
+          "min_monthly_spend": 2000,
+          "note": "每月簽滿 $2,000，網上簽賬享 4.4%（上限簽 $5,000；留意不計超市／旅行社／政府）",
+          "requires_registration": true,
+          "action": "需每月簽滿 $2,000，並按銀行指示登記 GOAL 推廣"
+        }
+      ],
+      "highlights": "永久免年費、旅遊交通 6.4%、娛樂 5.4%、手機付款（Apple/Google Pay）及網購 4.4%",
+      "referral_url": "https://example.com/apply/bea_goal",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "bea_ititanium",
+      "bank": {
+        "zh": "東亞",
+        "en": "BEA"
+      },
+      "name": {
+        "zh": "東亞銀行 i-Titanium 卡（舊客適用）",
+        "en": "BEA i-Titanium Card"
+      },
+      "aliases": [
+        "ititanium",
+        "i-titanium",
+        "東亞ititanium"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "exclude_categories": [
+            "supermarket"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 8333,
+          "min_monthly_spend": 2000,
+          "note": "每月簽滿 $2,000，Apple Pay / Google Pay 享 4%（上限簽 $8,333；不計超市／旅行社／政府；已停止新申請）",
+          "payment_methods": [
+            "apple_pay",
+            "google_pay"
+          ]
+        },
+        {
+          "categories": [
+            "online"
+          ],
+          "exclude_categories": [
+            "supermarket"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 8333,
+          "min_monthly_spend": 2000,
+          "note": "每月簽滿 $2,000，網購享 4%（上限簽 $8,333；不計超市／旅行社／政府；已停止新申請）"
+        }
+      ],
+      "highlights": "低門檻手機支付／網購 4% 卡，永久免年費",
+      "referral_url": "https://example.com/apply/bea_ititanium",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "amex_explorer",
+      "bank": {
+        "zh": "美國運通",
+        "en": "American Express"
+      },
+      "name": {
+        "zh": "美國運通 Explorer 信用卡",
+        "en": "AMEX Explorer Credit Card"
+      },
+      "aliases": [
+        "ae explorer",
+        "amex explorer",
+        "explorer",
+        "運通explorer"
+      ],
+      "network": "AMEX",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.02,
+      "base_rate": 0.0167,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "travel"
+          ],
+          "merchants": [
+            "國泰",
+            "機票",
+            "酒店",
+            "agoda",
+            "expedia",
+            "trip.com",
+            "klook",
+            "航空公司"
+          ],
+          "rate": 0.05,
+          "miles_rate": 2,
+          "note": "外幣及指定航空公司／旅遊網站簽賬低至 $1.68-$2/里（需登記季度推廣）",
+          "requires_registration": true,
+          "action": "需登記季度推廣"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online"
+          ],
+          "rate": 0.0167,
+          "miles_rate": 6,
+          "note": "本地一般簽賬 $6/里，每年送 8 次免費環亞機場貴賓室"
+        }
+      ],
+      "highlights": "外幣及旅遊簽賬儲里數極快（低至 $1.68/里），每年送 8 次免費機場貴賓室",
+      "referral_url": "https://example.com/apply/amex_explorer",
+      "supported_payments": [
+        "contactless",
+        "apple_pay"
+      ]
+    },
+    {
+      "id": "amex_blue_cash",
+      "bank": {
+        "zh": "美國運通",
+        "en": "American Express"
+      },
+      "name": {
+        "zh": "美國運通 Blue Cash 信用卡",
+        "en": "AMEX Blue Cash Credit Card"
+      },
+      "aliases": [
+        "ae blue cash",
+        "blue cash",
+        "amex blue cash"
+      ],
+      "network": "AMEX",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.02,
+      "base_rate": 0.012,
+      "rules": [
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "supermarket",
+            "travel",
+            "overseas"
+          ],
+          "rate": 0.012,
+          "note": "所有合資格簽賬無上限 1.2% 消費回贈"
+        }
+      ],
+      "highlights": "無上限 1.2% 現金回贈，AE 商戶優惠多",
+      "referral_url": "https://example.com/apply/amex_blue_cash",
+      "supported_payments": [
+        "contactless",
+        "apple_pay"
+      ]
+    },
+    {
+      "id": "dahsing_one_plus",
+      "bank": {
+        "zh": "大新",
+        "en": "Dah Sing"
+      },
+      "name": {
+        "zh": "大新 ONE+ 信用卡",
+        "en": "Dah Sing ONE+ Credit Card"
+      },
+      "aliases": [
+        "one+",
+        "dah sing one+",
+        "大新one+"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "supermarket",
+            "overseas"
+          ],
+          "rate": 0.01,
+          "note": "所有零售簽賬無上限 1% 現金回贈"
+        }
+      ],
+      "highlights": "永久免年費、無上限 1% 基本回贈",
+      "referral_url": "https://example.com/apply/dahsing_one_plus",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "dahsing_my_auto",
+      "bank": {
+        "zh": "大新",
+        "en": "Dah Sing"
+      },
+      "name": {
+        "zh": "大新 MY AUTO 車主信用卡",
+        "en": "Dah Sing MY AUTO Credit Card"
+      },
+      "aliases": [
+        "my auto",
+        "車主卡",
+        "大新車主卡",
+        "入油卡"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "transport"
+          ],
+          "merchants": [
+            "入油",
+            "油站",
+            "shell",
+            "esso",
+            "加德士",
+            "中石化",
+            "充電",
+            "電動車",
+            "泊車",
+            "停車場",
+            "隧道",
+            "易通行"
+          ],
+          "rate": 0.08,
+          "monthly_cap_spend": 3750,
+          "note": "入油、電動車充電、泊車、易通行及汽車維修享高達 8% 現金回贈"
+        }
+      ],
+      "highlights": "香港車主神卡！入油、電車充電、泊車、易通行高達 8% 回贈",
+      "referral_url": "https://example.com/apply/dahsing_my_auto",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "sim_credit",
+      "bank": {
+        "zh": "sim",
+        "en": "sim Credit Card"
+      },
+      "name": {
+        "zh": "sim Credit Card",
+        "en": "sim Credit Card"
+      },
+      "aliases": [
+        "sim",
+        "sim卡",
+        "sim credit",
+        "sim信用卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.08,
+          "monthly_cap_spend": 2500,
+          "min_monthly_spend": 1000,
+          "min_single_spend": 500,
+          "note": "單筆滿 $500 網上簽賬享 8% 回贈（須當月累積實體店簽滿 $1,000，每月上限簽 $2,500）"
+        },
+        {
+          "categories": [
+            "local_retail"
+          ],
+          "merchants": [
+            "松本清",
+            "matsumoto",
+            "donki",
+            "tokyo lifestyle"
+          ],
+          "rate": 0.03,
+          "note": "指定商戶 3% 回贈"
+        }
+      ],
+      "highlights": "網購高達 8% 現金回贈（單筆滿 $500），網購回贈率全港數一數二",
+      "referral_url": "https://example.com/apply/sim_credit",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "sim_world",
+      "bank": {
+        "zh": "sim",
+        "en": "sim Credit Card"
+      },
+      "name": {
+        "zh": "sim World Mastercard",
+        "en": "sim World Mastercard"
+      },
+      "aliases": [
+        "sim world",
+        "sim黑卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.08,
+          "monthly_cap_spend": 2500,
+          "min_single_spend": 500,
+          "note": "單筆滿 $500 網上簽賬享 8% 回贈（每月上限回贈 $200）"
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.03,
+          "note": "海外簽賬 3%"
+        }
+      ],
+      "highlights": "高階版 sim 卡，網購 8% 兼享海外 3% 及 Mastercard World 禮遇",
+      "referral_url": "https://example.com/apply/sim_world",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "cncbi_motion",
+      "bank": {
+        "zh": "信銀國際",
+        "en": "CNCBI"
+      },
+      "name": {
+        "zh": "信銀國際 Motion 信用卡",
+        "en": "CNCBI Motion Credit Card"
+      },
+      "aliases": [
+        "motion",
+        "cncbi motion",
+        "信銀motion",
+        "中信motion"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0055,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "online"
+          ],
+          "rate": 0.06,
+          "monthly_cap_spend": 3571,
+          "min_monthly_spend": 3800,
+          "note": "每月累積簽滿 $3,800，食肆及網上簽賬享 6%（每月額外回贈上限 $200，即上限簽 $3,571；不計網上超市）"
+        }
+      ],
+      "highlights": "食飯＋網購雙 6%（每月簽滿 $3,800 啟動，上限 $3,571）",
+      "referral_url": "https://example.com/apply/cncbi_motion",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "cncbi_gba",
+      "bank": {
+        "zh": "信銀國際",
+        "en": "CNCBI"
+      },
+      "name": {
+        "zh": "信銀國際大灣區雙幣信用卡",
+        "en": "CNCBI GBA Dual Currency Credit Card"
+      },
+      "aliases": [
+        "信銀大灣區",
+        "cncbi gba",
+        "中信大灣區"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "mobile_pay"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 4166,
+          "note": "雲閃付／人民幣及澳門幣簽賬享 4% 現金回贈（每月上限簽 $4,166，免外幣手續費）",
+          "payment_methods": [
+            "unionpay_app",
+            "apple_pay",
+            "contactless"
+          ]
+        }
+      ],
+      "highlights": "綁定 WeChat Pay / AlipayHK 北上消費 4% 回贈、免手續費",
+      "referral_url": "https://example.com/apply/cncbi_gba",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "fubon_in",
+      "bank": {
+        "zh": "富邦",
+        "en": "Fubon"
+      },
+      "name": {
+        "zh": "富邦 iN ShopBack Visa 白金卡",
+        "en": "Fubon iN VISA Platinum Card"
+      },
+      "aliases": [
+        "fubon in",
+        "富邦in",
+        "富邦shopback",
+        "shopback卡",
+        "富邦網購"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.08,
+          "monthly_cap_spend": 3290,
+          "min_monthly_spend": 1000,
+          "note": "每月簽滿 $1,000，網上簽賬享 20X 積分即 8% 回贈（每月上限簽 $3,290）"
+        }
+      ],
+      "highlights": "網購 20X 積分（高達 8%），永久免年費",
+      "referral_url": "https://example.com/apply/fubon_in",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "ccb_eye_plus_vi",
+      "bank": {
+        "zh": "建行(亞洲)",
+        "en": "CCB (Asia)"
+      },
+      "name": {
+        "zh": "建行(亞洲) eye+ Visa Infinite / Signature",
+        "en": "CCB (Asia) eye+ Visa Card"
+      },
+      "aliases": [
+        "eye",
+        "eye+",
+        "建行eye",
+        "建行eye+",
+        "ccb eye"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 10000,
+          "min_monthly_spend": 3000,
+          "note": "每月簽滿 $3,000，網上簽賬享 5% 回贈（VI 上限 $10,000 / VS 上限 $8,000）"
+        },
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "rate": 0.03,
+          "monthly_cap_spend": 10000,
+          "min_monthly_spend": 3000,
+          "note": "每月簽滿 $3,000，Apple Pay / Google Pay / 拍卡享 3% 回贈",
+          "payment_methods": [
+            "apple_pay",
+            "google_pay",
+            "contactless"
+          ]
+        }
+      ],
+      "highlights": "2026 新升級 eye+ 卡！網購 5%、手機拍卡 3%，每月上限高達 $10,000",
+      "referral_url": "https://example.com/apply/ccb_eye_plus_vi",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_go_diamond",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀 Go 銀聯鑽石卡",
+        "en": "BOC Go UnionPay Diamond Card"
+      },
+      "aliases": [
+        "boc go",
+        "中銀go",
+        "go卡",
+        "中銀go卡"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 2778,
+          "note": "須登記，本地手機支付（Apple/Samsung Pay、BoC Pay+、雲閃付）享 4%（每季上限簽 $8,334）",
+          "requires_registration": true,
+          "payment_methods": [
+            "apple_pay",
+            "unionpay_app"
+          ]
+        }
+      ],
+      "highlights": "本地手機支付 4%（Apple/Samsung Pay/BoC Pay+）兼免外幣手續費",
+      "referral_url": "https://example.com/apply/boc_go_diamond",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "boc_bliss",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀 Bliss Card",
+        "en": "BOC Bliss Card"
+      },
+      "aliases": [
+        "bliss",
+        "boc bliss",
+        "中銀bliss"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "online"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 10000,
+          "note": "每月首 $10,000 網上簽賬享 10X 積分即 4% 回贈（可疊加 Visa 狂賞派推廣）"
+        }
+      ],
+      "highlights": "2026 新卡！每月首 $10,000 網購 4%，可疊加中銀狂賞派",
+      "referral_url": "https://example.com/apply/boc_bliss",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_chill_platinum",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀 Chill Platinum Mastercard",
+        "en": "BOC Chill Platinum Mastercard"
+      },
+      "aliases": [
+        "chill platinum",
+        "中銀chill白金"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "entertainment",
+            "dining",
+            "local_retail"
+          ],
+          "merchants": [
+            "app store",
+            "google play",
+            "netflix",
+            "spotify",
+            "disney+",
+            "戲院",
+            "百老匯",
+            "英皇戲院",
+            "mcl",
+            "uniqlo",
+            "gu",
+            "ikea",
+            "starbucks",
+            "麥當勞"
+          ],
+          "rate": 0.08,
+          "monthly_cap_spend": 1973,
+          "min_monthly_spend": 1000,
+          "note": "每月累積實體簽賬滿 $1,000，Chill 商戶享 8%"
+        },
+        {
+          "categories": [
+            "online",
+            "overseas"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 4166,
+          "note": "網上及海外簽賬 4%（每月上限簽 $4,166）"
+        }
+      ],
+      "highlights": "永久免年費，門檻較 World 版低，Chill 商戶 8%、網購/海外 4%",
+      "referral_url": "https://example.com/apply/boc_chill_platinum",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "bea_jcb_platinum",
+      "bank": {
+        "zh": "東亞",
+        "en": "BEA"
+      },
+      "name": {
+        "zh": "東亞銀行 JCB 白金卡",
+        "en": "BEA JCB Platinum Card"
+      },
+      "aliases": [
+        "bea jcb",
+        "東亞jcb"
+      ],
+      "network": "JCB",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.01,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "rate": 0.1,
+          "monthly_cap_spend": 1000,
+          "min_monthly_spend": 500,
+          "note": "須於 BEA Mall App 登記，每月簽滿 $500，本地及澳門實體店拍卡（contactless）享 10%（上限簽 $1,000 賺 $100）",
+          "requires_registration": true,
+          "payment_methods": [
+            "contactless"
+          ]
+        }
+      ],
+      "highlights": "本地／澳門實體店拍卡高達 10%（每月首 $1,000，須登記）",
+      "referral_url": "https://example.com/apply/bea_jcb_platinum",
+      "supported_payments": [
+        "contactless"
+      ]
+    },
+    {
+      "id": "bocom_credit",
+      "bank": {
+        "zh": "交銀",
+        "en": "BoCom"
+      },
+      "name": {
+        "zh": "交通銀行信用卡（Apple Pay 推廣）",
+        "en": "Bank of Communications Credit Card"
+      },
+      "aliases": [
+        "交銀",
+        "交通銀行",
+        "bocom"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 4000,
+          "min_monthly_spend": 3000,
+          "note": "須登記「Apple Pay 大激賞」，每月累積簽滿 $3,000，Apple Pay 簽賬享 5%（每月上限簽 $4,000 賺 $200）",
+          "requires_registration": true,
+          "payment_methods": [
+            "apple_pay"
+          ]
+        }
+      ],
+      "highlights": "Apple Pay 簽賬 5%（每月簽滿 $3,000，上限 $4,000）",
+      "referral_url": "https://example.com/apply/bocom_credit",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "dbs_eminent_platinum",
+      "bank": {
+        "zh": "星展",
+        "en": "DBS"
+      },
+      "name": {
+        "zh": "DBS Eminent 白金卡",
+        "en": "DBS Eminent Platinum Card"
+      },
+      "aliases": [
+        "eminent白金",
+        "dbs eminent白金",
+        "星展eminent白金"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "medical",
+            "fitness",
+            "sports"
+          ],
+          "rate": 0.05,
+          "monthly_cap_spend": 4000,
+          "min_single_spend": 300,
+          "note": "須登記，餐飲、醫療、健身及運動服飾單筆滿 $300 享 5%（每月上限簽 $4,000）",
+          "requires_registration": true
+        }
+      ],
+      "highlights": "門檻比 VS 版低，食飯／睇醫生／Gym 單筆滿 $300 同樣享 5%（上限 $4,000）",
+      "referral_url": "https://example.com/apply/dbs_eminent_platinum",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hsbc_premier",
+      "bank": {
+        "zh": "滙豐",
+        "en": "HSBC"
+      },
+      "name": {
+        "zh": "滙豐卓越理財信用卡",
+        "en": "HSBC Premier Mastercard"
+      },
+      "aliases": [
+        "hsbc premier",
+        "滙豐卓越理財",
+        "匯豐卓越",
+        "premier卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "卓越理財客戶永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "selectable_bonus": {
+        "prompt": "請揀選你「最紅自主獎賞」5X 全投嘅類別（該類別享 2.4%，其餘類別 0.4%）：",
+        "chosen_rate": 0.024,
+        "other_eligible_rate": 0.004,
+        "monthly_cap_spend": 8333,
+        "options": [
+          {
+            "key": "dining",
+            "label": "🍽️ 賞滋味（餐飲）",
+            "categories": [
+              "dining"
+            ]
+          },
+          {
+            "key": "overseas",
+            "label": "✈️ 賞世界（海外／外幣）",
+            "categories": [
+              "overseas",
+              "travel"
+            ]
+          },
+          {
+            "key": "supermarket",
+            "label": "🛒 賞家居（超市／家居）",
+            "categories": [
+              "supermarket"
+            ]
+          },
+          {
+            "key": "local_retail",
+            "label": "🛍️ 賞購物（購物／百貨）",
+            "categories": [
+              "local_retail"
+            ]
+          },
+          {
+            "key": "entertainment",
+            "label": "🎬 賞享受（娛樂／消閒）",
+            "categories": [
+              "entertainment"
+            ]
+          }
+        ],
+        "requires_registration": true,
+        "action": "須於 Reward+ App／網頁登記「最紅自主獎賞」（約 3 個工作天生效，每年首 $100,000 合資格簽賬）"
+      },
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas",
+            "travel",
+            "supermarket",
+            "local_retail",
+            "entertainment"
+          ],
+          "rate": 0.004,
+          "note": "卓越理財專屬卡，配合最紅自主獎賞自選類別享 2.4%，並享旅遊保險及機場貴賓室禮遇"
+        }
+      ],
+      "highlights": "滙豐卓越理財客戶專屬，永久免年費，配合最紅自主獎賞自選類別 2.4%",
+      "referral_url": "https://example.com/apply/hsbc_premier",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hsbc_student_gold",
+      "bank": {
+        "zh": "滙豐",
+        "en": "HSBC"
+      },
+      "name": {
+        "zh": "滙豐滙財金卡 – 學生卡",
+        "en": "HSBC Visa Gold Card for Students"
+      },
+      "aliases": [
+        "滙豐學生卡",
+        "匯豐學生卡",
+        "滙財金卡",
+        "hsbc student"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "selectable_bonus": {
+        "prompt": "請揀選你「最紅自主獎賞」5X 全投嘅類別（該類別享 2.4%）：",
+        "chosen_rate": 0.024,
+        "other_eligible_rate": 0.004,
+        "monthly_cap_spend": 8333,
+        "options": [
+          {
+            "key": "dining",
+            "label": "🍽️ 賞滋味（餐飲）",
+            "categories": [
+              "dining"
+            ]
+          },
+          {
+            "key": "overseas",
+            "label": "✈️ 賞世界（海外／外幣）",
+            "categories": [
+              "overseas",
+              "travel"
+            ]
+          },
+          {
+            "key": "supermarket",
+            "label": "🛒 賞家居（超市／家居）",
+            "categories": [
+              "supermarket"
+            ]
+          },
+          {
+            "key": "local_retail",
+            "label": "🛍️ 賞購物（購物／百貨）",
+            "categories": [
+              "local_retail"
+            ]
+          },
+          {
+            "key": "entertainment",
+            "label": "🎬 賞享受（娛樂／消閒）",
+            "categories": [
+              "entertainment"
+            ]
+          }
+        ],
+        "requires_registration": true,
+        "action": "須於 Reward+ App／網頁登記「最紅自主獎賞」（約 3 個工作天生效，每年首 $100,000 合資格簽賬）"
+      },
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas",
+            "supermarket",
+            "local_retail",
+            "entertainment"
+          ],
+          "rate": 0.004,
+          "note": "大學／大專生免入息申請，配合最紅自主獎賞自選類別享 2.4%"
+        }
+      ],
+      "highlights": "大專學生免入息證明申請，可參加滙豐最紅自主獎賞及八達通自動增值優惠",
+      "referral_url": "https://example.com/apply/hsbc_student_gold",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hangseng_uni",
+      "bank": {
+        "zh": "恒生",
+        "en": "Hang Seng"
+      },
+      "name": {
+        "zh": "恒生大學／大專聯營信用卡",
+        "en": "Hang Seng University Affinity Card"
+      },
+      "aliases": [
+        "恒生大學卡",
+        "恒生學生卡",
+        "大專卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "local_retail",
+            "online",
+            "dining"
+          ],
+          "rate": 0.004,
+          "note": "基本 0.4% +FUN Dollars，大專生及校友永久免年費，可配合恒生月度狂賞推廣"
+        }
+      ],
+      "highlights": "永久免年費，大專生／校友專享免年費及恒生商戶折扣",
+      "referral_url": "https://example.com/apply/hangseng_uni",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "hangseng_unionpay",
+      "bank": {
+        "zh": "恒生",
+        "en": "Hang Seng"
+      },
+      "name": {
+        "zh": "恒生銀聯信用卡",
+        "en": "Hang Seng UnionPay Credit Card"
+      },
+      "aliases": [
+        "恒生銀聯",
+        "hang seng unionpay"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "travel"
+          ],
+          "rate": 0.004,
+          "note": "外幣／內地簽賬免手續費，可疊加恒生季節性旅遊推廣"
+        }
+      ],
+      "highlights": "免外幣手續費，適合北上及大灣區消費",
+      "referral_url": "https://example.com/apply/hangseng_unionpay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "citi_octopus",
+      "bank": {
+        "zh": "花旗",
+        "en": "Citi"
+      },
+      "name": {
+        "zh": "Citi 八達通白金卡",
+        "en": "Citi Octopus Platinum Card"
+      },
+      "aliases": [
+        "citi八達通",
+        "花旗八達通",
+        "citi octopus",
+        "搭車卡"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "transport",
+            "octopus_aavs"
+          ],
+          "merchants": [
+            "港鐵",
+            "九巴",
+            "城巴",
+            "巴士",
+            "小巴",
+            "渡輪",
+            "搭車",
+            "八達通"
+          ],
+          "rate": 0.15,
+          "monthly_cap_spend": 2000,
+          "min_monthly_spend": 3500,
+          "note": "每月零售簽滿 $3,500，搭港鐵/巴士/小巴/渡輪車費享 15% 八達通現金回贈（上限 $300/月）",
+          "payment_methods": [
+            "octopus"
+          ]
+        },
+        {
+          "categories": [
+            "transport"
+          ],
+          "merchants": [
+            "隧道",
+            "易通行",
+            "泊車",
+            "停車場"
+          ],
+          "rate": 0.05,
+          "min_monthly_spend": 3500,
+          "note": "隧道費及指定泊車享 5% 回贈"
+        }
+      ],
+      "highlights": "香港返工搭車神卡！港鐵、巴士、渡輪、小巴車費高達 15% 回贈",
+      "referral_url": "https://example.com/apply/citi_octopus",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "citi_prestige",
+      "bank": {
+        "zh": "花旗",
+        "en": "Citi"
+      },
+      "name": {
+        "zh": "Citi Prestige 信用卡",
+        "en": "Citi Prestige Card"
+      },
+      "aliases": [
+        "citi prestige",
+        "花旗prestige",
+        "prestige"
+      ],
+      "network": "Mastercard",
+      "reward_type": "miles",
+      "annual_fee": "$3,800（每年送積分及酒店住 4 付 3）",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0167,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.025,
+          "miles_rate": 4,
+          "note": "海外外幣簽賬 $4/里（配合年度關係獎賞更低）"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "travel"
+          ],
+          "rate": 0.0167,
+          "miles_rate": 6,
+          "note": "本地簽賬 $6/里，尊享無限次機場貴賓室及酒店第四晚免費"
+        }
+      ],
+      "highlights": "頂級旅遊卡！全球酒店住 4 付 3、無限次機場貴賓室、海外 $4/里",
+      "referral_url": "https://example.com/apply/citi_prestige",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "boc_cheers_vs",
+      "bank": {
+        "zh": "中銀",
+        "en": "BOC"
+      },
+      "name": {
+        "zh": "中銀 Cheers Visa Signature 卡",
+        "en": "BOC Cheers Visa Signature Card"
+      },
+      "aliases": [
+        "cheers vs",
+        "中銀cheers vs",
+        "boc cheers vs"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas"
+          ],
+          "rate": 0.032,
+          "miles_rate": 1.875,
+          "monthly_cap_spend": 7500,
+          "min_monthly_spend": 5000,
+          "note": "每月累積簽滿 $5,000，餐飲及海外簽賬享 8X 積分（3.2% 現金回贈或 $1.875/里，上限簽 $7,500）"
+        }
+      ],
+      "highlights": "門檻較 VI 版低！餐飲及海外 3.2% 或 $1.875/里，適合中產食飯旅遊",
+      "referral_url": "https://example.com/apply/boc_cheers_vs",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "wewa_vs",
+      "bank": {
+        "zh": "安信",
+        "en": "PrimeCredit"
+      },
+      "name": {
+        "zh": "安信 WeWa Visa Signature 卡",
+        "en": "PrimeCredit WeWa Visa Signature Card"
+      },
+      "aliases": [
+        "wewa vs",
+        "wewa visa",
+        "安信wewa vs"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "mobile_pay",
+            "travel",
+            "entertainment",
+            "overseas"
+          ],
+          "rate": 0.04,
+          "monthly_cap_spend": 5556,
+          "min_monthly_spend": 1500,
+          "note": "每月簽滿 $1,500，自選類別（手機支付／旅遊／戲院／海外）享 4%（上限簽 $5,556；留意 Visa 外幣有 1.95% 手續費）",
+          "payment_methods": [
+            "apple_pay",
+            "google_pay"
+          ]
+        }
+      ],
+      "highlights": "Visa 版 WeWa！自選手機支付／旅遊／娛樂 4%，接受度比銀聯更高",
+      "referral_url": "https://example.com/apply/wewa_vs",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "fubon_vi",
+      "bank": {
+        "zh": "富邦",
+        "en": "Fubon"
+      },
+      "name": {
+        "zh": "富邦 Visa Infinite 卡",
+        "en": "Fubon Visa Infinite Card"
+      },
+      "aliases": [
+        "富邦vi",
+        "fubon vi",
+        "富邦infinite",
+        "台灣卡"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "merchants": [
+            "台灣",
+            "台北",
+            "台中",
+            "高雄",
+            "台南",
+            "twd",
+            "台幣",
+            "新台幣"
+          ],
+          "rate": 0.1,
+          "miles_rate": 0.75,
+          "note": "新台幣簽賬 20X 積分，等值 10% 現金回贈（或低至 $0.75/里）！"
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "merchants": [
+            "日本",
+            "東京",
+            "大阪",
+            "京都",
+            "沖繩",
+            "韓國",
+            "首爾",
+            "jpy",
+            "krw"
+          ],
+          "rate": 0.05,
+          "miles_rate": 1.5,
+          "note": "日圓及韓圜簽賬 10X 積分，等值 5% 現金回贈（或 $1.5/里）"
+        }
+      ],
+      "highlights": "去台灣旅行必備神卡！台幣簽賬 20X 積分（10% 回贈 / $0.75/里），日韓 5%",
+      "referral_url": "https://example.com/apply/fubon_vi",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "fubon_platinum",
+      "bank": {
+        "zh": "富邦",
+        "en": "Fubon"
+      },
+      "name": {
+        "zh": "富邦 Visa 白金卡",
+        "en": "Fubon Visa Platinum Card"
+      },
+      "aliases": [
+        "富邦白金",
+        "fubon platinum",
+        "富邦台灣"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "merchants": [
+            "台灣",
+            "台北",
+            "台中",
+            "高雄",
+            "台南",
+            "twd",
+            "台幣",
+            "新台幣"
+          ],
+          "rate": 0.08,
+          "note": "新台幣簽賬 20X 積分，等值 8% 現金回贈"
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "merchants": [
+            "日本",
+            "東京",
+            "大阪",
+            "韓國",
+            "首爾"
+          ],
+          "rate": 0.04,
+          "note": "日圓及韓圜簽賬 10X 積分，等值 4% 現金回贈"
+        }
+      ],
+      "highlights": "台灣旅遊高回贈卡（台幣 8%、日韓 4%），入息門檻較低",
+      "referral_url": "https://example.com/apply/fubon_platinum",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "icbc_gba_unionpay",
+      "bank": {
+        "zh": "工銀亞洲",
+        "en": "ICBC (Asia)"
+      },
+      "name": {
+        "zh": "ICBC 粵港澳灣區銀聯雙幣鑽石卡",
+        "en": "ICBC Greater Bay Area UnionPay Diamond"
+      },
+      "aliases": [
+        "icbc",
+        "工銀",
+        "工銀大灣區",
+        "icbc銀聯",
+        "icbc灣區"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "mobile_pay"
+          ],
+          "merchants": [
+            "內地",
+            "大陸",
+            "深圳",
+            "澳門",
+            "海外",
+            "外幣",
+            "日本",
+            "韓國",
+            "雲閃付",
+            "apple pay"
+          ],
+          "rate": 0.07,
+          "monthly_cap_spend": 7142,
+          "min_single_spend": 1000,
+          "note": "2026 推廣：內地及海外單筆滿 $1,000（手機支付或外幣）享高達 7% 回贈（每月上限 $500，免外幣手續費）",
+          "requires_registration": true,
+          "action": "需登記推廣（至 2026-12-31）",
+          "payment_methods": [
+            "apple_pay",
+            "unionpay_app",
+            "contactless"
+          ]
+        }
+      ],
+      "highlights": "免外幣手續費！2026 內地／海外手機支付及外幣簽賬高達 7% 回贈",
+      "referral_url": "https://example.com/apply/icbc_gba_unionpay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "icbc_horoscope",
+      "bank": {
+        "zh": "工銀亞洲",
+        "en": "ICBC (Asia)"
+      },
+      "name": {
+        "zh": "ICBC 宇宙星座 Visa Signature 卡",
+        "en": "ICBC Horoscope Visa Signature Card"
+      },
+      "aliases": [
+        "宇宙星座",
+        "星座卡",
+        "icbc vs",
+        "工銀星座"
+      ],
+      "network": "Visa",
+      "reward_type": "cashback",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.015,
+      "rules": [
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online",
+            "supermarket",
+            "overseas"
+          ],
+          "rate": 0.015,
+          "note": "永久免年費，全港及海外簽賬無上限 1.5% 現金回贈"
+        }
+      ],
+      "highlights": "永久免年費＋無上限 1.5% 現金回贈，大額簽賬百搭選擇",
+      "referral_url": "https://example.com/apply/icbc_horoscope",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "ccb_unionpay",
+      "bank": {
+        "zh": "建行(亞洲)",
+        "en": "CCB (Asia)"
+      },
+      "name": {
+        "zh": "建行(亞洲) 銀聯雙幣信用卡",
+        "en": "CCB (Asia) UnionPay Dual Currency Card"
+      },
+      "aliases": [
+        "建行銀聯",
+        "ccb銀聯",
+        "建行雙幣"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.004,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.06,
+          "monthly_cap_spend": 5000,
+          "note": "免外幣手續費，配合建行海外零售簽賬推廣高達 6% 現金回贈",
+          "requires_registration": true,
+          "action": "需登記建行推廣"
+        }
+      ],
+      "highlights": "北上及海外全年 $0 外幣手續費，配合季度推廣享高達 6% 回贈",
+      "referral_url": "https://example.com/apply/ccb_unionpay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "dahsing_ba",
+      "bank": {
+        "zh": "大新",
+        "en": "Dah Sing"
+      },
+      "name": {
+        "zh": "大新英國航空白金卡",
+        "en": "Dah Sing British Airways Platinum Card"
+      },
+      "aliases": [
+        "大新ba",
+        "英航卡",
+        "ba卡",
+        "avios卡"
+      ],
+      "network": "Visa",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0167,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "online"
+          ],
+          "rate": 0.025,
+          "miles_rate": 4,
+          "note": "海外及網上簽賬 $4 = 1 Avios 里數（飛日本短途超抵換）"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "supermarket"
+          ],
+          "rate": 0.0167,
+          "miles_rate": 6,
+          "note": "本地簽賬 $6 = 1 Avios，自動入賬免手續費"
+        }
+      ],
+      "highlights": "香港主力儲 Avios 信用卡！海外／網購 $4/Avios、本地 $6/Avios",
+      "referral_url": "https://example.com/apply/dahsing_ba",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "dahsing_ana",
+      "bank": {
+        "zh": "大新",
+        "en": "Dah Sing"
+      },
+      "name": {
+        "zh": "大新 ANA World Mastercard",
+        "en": "Dah Sing ANA World Mastercard"
+      },
+      "aliases": [
+        "大新ana",
+        "ana卡",
+        "全日空卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0125,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.025,
+          "miles_rate": 4,
+          "note": "海外外幣簽賬 $4 = 1 ANA 里數"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online"
+          ],
+          "rate": 0.0125,
+          "miles_rate": 8,
+          "note": "本地簽賬 $8 = 1 ANA 里數"
+        }
+      ],
+      "highlights": "直接儲日本 ANA 全日空里數，海外 $4/里",
+      "referral_url": "https://example.com/apply/dahsing_ana",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "aeon_jal",
+      "bank": {
+        "zh": "AEON",
+        "en": "AEON"
+      },
+      "name": {
+        "zh": "AEON CARD JAL",
+        "en": "AEON CARD JAL"
+      },
+      "aliases": [
+        "aeon jal",
+        "jal卡",
+        "日航卡"
+      ],
+      "network": "Mastercard",
+      "reward_type": "miles",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.0125,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "travel"
+          ],
+          "merchants": [
+            "日本",
+            "jal",
+            "日航",
+            "東京",
+            "大阪"
+          ],
+          "rate": 0.0167,
+          "miles_rate": 6,
+          "note": "日本及海外簽賬低至 $6 = 1 JAL 日航里數"
+        },
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online"
+          ],
+          "rate": 0.0125,
+          "miles_rate": 8,
+          "note": "本地簽賬 $8 = 1 JAL 里數，自動入賬"
+        }
+      ],
+      "highlights": "直接儲 JAL 日本航空里數，日本旅遊及日航乘客適用",
+      "referral_url": "https://example.com/apply/aeon_jal",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "amex_platinum",
+      "bank": {
+        "zh": "美國運通",
+        "en": "American Express"
+      },
+      "name": {
+        "zh": "美國運通白金卡 (細頭)",
+        "en": "AMEX Platinum Charge Card"
+      },
+      "aliases": [
+        "ae白金",
+        "細頭",
+        "amex platinum",
+        "運通白金"
+      ],
+      "network": "AMEX",
+      "reward_type": "miles",
+      "annual_fee": "$9,500（包環球餐饗、旅遊及酒店會籍禮遇）",
+      "fx_fee": 0.02,
+      "base_rate": 0.015,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "dining",
+            "travel"
+          ],
+          "rate": 0.02,
+          "miles_rate": 5,
+          "note": "尊享 2026 本地及海外環球餐饗現金回贈、無限次 Centurion 貴賓室及酒店金卡會籍"
+        }
+      ],
+      "highlights": "頂級簽賬卡（細頭）！送環球餐饗簽賬額、旅遊保險、無限次 Centurion 貴賓室",
+      "referral_url": "https://example.com/apply/amex_platinum",
+      "supported_payments": [
+        "contactless",
+        "apple_pay"
+      ]
+    },
+    {
+      "id": "amex_essential",
+      "bank": {
+        "zh": "美國運通",
+        "en": "American Express"
+      },
+      "name": {
+        "zh": "美國運通 Essential 信用卡",
+        "en": "AMEX Essential Credit Card"
+      },
+      "aliases": [
+        "ae essential",
+        "amex essential"
+      ],
+      "network": "AMEX",
+      "reward_type": "miles",
+      "annual_fee": "永久免年費",
+      "fx_fee": 0.02,
+      "base_rate": 0.01,
+      "rules": [
+        {
+          "categories": [
+            "local_retail",
+            "dining",
+            "online"
+          ],
+          "rate": 0.01,
+          "note": "永久免年費入門 AE 卡，可登記 AE Offers 商戶回贈",
+          "requires_registration": true
+        }
+      ],
+      "highlights": "永久免年費入門 AE 卡，適合食 AE Offers 商戶優惠",
+      "referral_url": "https://example.com/apply/amex_essential",
+      "supported_payments": [
+        "contactless",
+        "apple_pay"
+      ]
+    },
+    {
+      "id": "cmb_winglung_unionpay",
+      "bank": {
+        "zh": "招商永隆",
+        "en": "CMB Wing Lung"
+      },
+      "name": {
+        "zh": "招商永隆銀聯雙幣鑽石卡",
+        "en": "CMB Wing Lung UnionPay Dual Currency Diamond"
+      },
+      "aliases": [
+        "招商永隆",
+        "永隆銀聯",
+        "cmb wing lung",
+        "永隆卡"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首兩年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "mobile_pay"
+          ],
+          "rate": 0.01,
+          "note": "免外幣手續費，大灣區及內地簽賬適用，可配合銀聯雲閃付推廣"
+        }
+      ],
+      "highlights": "免外幣手續費，中港兩地雙幣結算",
+      "referral_url": "https://example.com/apply/cmb_winglung_unionpay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "shacom_world",
+      "bank": {
+        "zh": "上海商業銀行",
+        "en": "Shanghai Commercial Bank"
+      },
+      "name": {
+        "zh": "上商 World Mastercard",
+        "en": "Shanghai Commercial Bank World Mastercard"
+      },
+      "aliases": [
+        "上商",
+        "上海商業",
+        "shacom"
+      ],
+      "network": "Mastercard",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0.0195,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "dining",
+            "overseas"
+          ],
+          "rate": 0.015,
+          "note": "海外及餐飲享額外積分，並可享 Mastercard World 旅遊禮遇"
+        }
+      ],
+      "highlights": "上海商業銀行高階卡，餐飲及海外享額外積分",
+      "referral_url": "https://example.com/apply/shacom_world",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "google_pay",
+        "octopus",
+        "alipay",
+        "wechat_pay"
+      ]
+    },
+    {
+      "id": "shacom_unionpay",
+      "bank": {
+        "zh": "上海商業銀行",
+        "en": "Shanghai Commercial Bank"
+      },
+      "name": {
+        "zh": "上商銀聯雙幣鑽石信用卡",
+        "en": "Shanghai Commercial Bank UnionPay Diamond"
+      },
+      "aliases": [
+        "上商銀聯",
+        "shacom unionpay"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "overseas"
+          ],
+          "rate": 0.005,
+          "note": "外幣及內地簽賬免手續費"
+        }
+      ],
+      "highlights": "免外幣手續費，適合中港雙幣消費",
+      "referral_url": "https://example.com/apply/shacom_unionpay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    },
+    {
+      "id": "bocom_unionpay",
+      "bank": {
+        "zh": "交銀",
+        "en": "BoCom"
+      },
+      "name": {
+        "zh": "交通銀行銀聯雙幣鑽石卡",
+        "en": "BoCom UnionPay Dual Currency Diamond"
+      },
+      "aliases": [
+        "交銀銀聯",
+        "bocom unionpay",
+        "交銀雙幣"
+      ],
+      "network": "UnionPay",
+      "reward_type": "cashback",
+      "annual_fee": "首年免年費",
+      "fx_fee": 0,
+      "base_rate": 0.005,
+      "rules": [
+        {
+          "categories": [
+            "overseas",
+            "mobile_pay"
+          ],
+          "rate": 0.02,
+          "note": "免外幣手續費，內地及海外簽賬及雲閃付適用"
+        }
+      ],
+      "highlights": "免外幣手續費，適合北上及大灣區消費",
+      "referral_url": "https://example.com/apply/bocom_unionpay",
+      "supported_payments": [
+        "contactless",
+        "apple_pay",
+        "unionpay_app",
+        "alipay",
+        "wechat_pay",
+        "octopus"
+      ]
+    }
+  ]
+}
