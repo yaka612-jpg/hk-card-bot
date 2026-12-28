@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
+import { CardCatalogue } from "./cardCatalogue.js";
+import {
+  fetchRawPromoCandidates,
+  scanAndDistillPromos,
+  formatSocialTrafficCopy,
+} from "./promoRadar.js";
 
 const CARDS_PATH = path.resolve(process.cwd(), "data/hk_cards.json");
 const LOG_PATH = path.resolve(process.cwd(), "data/promo_feed_log.json");
-
-const PROMO_FEEDS = [
-  { name: "FlyForMiles (小斯)", url: "https://flyformiles.hk/feed/" },
-  { name: "MrMiles (里先生)", url: "https://www.mrmiles.hk/feed/" },
-];
 
 export function getTodayHkt() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
@@ -17,54 +18,13 @@ export function getNowHktIso() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace("Z", "+08:00");
 }
 
-function stripTags(html) {
-  return String(html || "")
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function parseRssItems(xml, sourceName, limit = 12) {
-  const items = [];
-  const itemMatches = xml.matchAll(/<item\b[\s\S]*?<\/item>/gi);
-  for (const m of itemMatches) {
-    const block = m[0];
-    const title = stripTags(block.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "");
-    const link = stripTags(block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || "");
-    const pubDate = stripTags(block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i)?.[1] || "");
-    const desc = stripTags(
-      block.match(/<description>([\s\S]*?)<\/description>/i)?.[1] || ""
-    ).slice(0, 260);
-    if (title) {
-      items.push({ source: sourceName, title, link, pubDate, summary: desc });
-    }
-    if (items.length >= limit) break;
-  }
-  return items;
-}
-
 async function fetchPromoFeeds() {
-  const collected = [];
-  for (const feed of PROMO_FEEDS) {
-    try {
-      const res = await fetch(feed.url, {
-        headers: { "User-Agent": "HK-Card-Bot-Updater/1.0" },
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!res.ok) {
-        console.warn(`[feed] ${feed.name} returned HTTP ${res.status}`);
-        continue;
-      }
-      const xml = await res.text();
-      const items = parseRssItems(xml, feed.name, 10);
-      collected.push(...items);
-      console.log(`[feed] ${feed.name}: fetched ${items.length} items`);
-    } catch (err) {
-      console.warn(`[feed] ${feed.name} skipped: ${err.message}`);
-    }
-  }
-  return collected;
+  const items = await fetchRawPromoCandidates();
+  console.log(`[feed] PromoRadar fetched ${items.length} raw items across HK sources`);
+  return items.map((it) => ({
+    ...it,
+    summary: it.summary || String(it.body || "").slice(0, 280),
+  }));
 }
 
 export function pruneExpiredRules(data, todayHkt) {
@@ -276,6 +236,17 @@ export async function runDailyUpdate() {
   console.log(`[updatePromos] Expired rules pruned: ${expiredRemoved}`);
 
   const feedItems = await fetchPromoFeeds();
+  const catalogue = new CardCatalogue(CARDS_PATH);
+  const distilledRes = await scanAndDistillPromos({
+    catalogue,
+    rawCandidates: feedItems,
+    todayHkt,
+    maxResults: 8,
+  });
+  console.log(
+    `[updatePromos] Distilled ${distilledRes.promos.length} concise traffic promos (from ${distilledRes.matchedCount} matched)`
+  );
+
   let aiPatchesApplied = 0;
 
   try {
@@ -284,10 +255,10 @@ export async function runDailyUpdate() {
       aiPatchesApplied = applyVerifiedPatches(data, patches, todayHkt);
       console.log(`[updatePromos] AI (${provider}) promo patches applied: ${aiPatchesApplied}`);
     } else {
-      console.log("[updatePromos] No AI API key set (OPENROUTER_API_KEY / GROQ_API_KEY / DEEPSEEK_API_KEY / GEMINI_API_KEY); skipped AI extraction.");
+      console.log("[updatePromos] No AI API key set; deterministic promo distillation completed.");
     }
   } catch (err) {
-    console.warn(`[updatePromos] AI promo parse skipped: ${err.message}`);
+    console.warn(`[updatePromos] AI promo rule patch skipped: ${err.message}`);
   }
 
   data.meta = data.meta || {};
@@ -303,11 +274,22 @@ export async function runDailyUpdate() {
         expired_rules_pruned: expiredRemoved,
         ai_patches_applied: aiPatchesApplied,
         feeds_fetched: feedItems.length,
-        latest_headlines: feedItems.slice(0, 10).map((f) => ({
-          source: f.source,
-          title: f.title,
-          link: f.link,
-        })),
+        distilled_promos: distilledRes.promos.map((p) => {
+          const social = formatSocialTrafficCopy(p);
+          return {
+            id: p.id,
+            headline: p.headline,
+            reward_summary: p.rewardSummary,
+            condition_summary: p.conditionSummary,
+            valid_until: p.validUntil,
+            card_id: p.cardId,
+            sample_query: p.sampleQuery,
+            source: p.source,
+            source_url: p.sourceUrl,
+            threads_copy: social.threadsCopy,
+            whatsapp_copy: social.whatsappCopy,
+          };
+        }),
       },
       null,
       2

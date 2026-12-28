@@ -263,3 +263,202 @@ test("WhatsApp interactive bank and card +/- lists stay within Meta 10-row limit
 
   db.close();
 });
+
+test("promoRadar filters noise/loans, parses HK Chinese dates, and distills concise traffic copy", async () => {
+  const {
+    extractValidUntil,
+    scanAndDistillPromos,
+    formatSocialTrafficCopy,
+  } = await import("../src/promoRadar.js");
+  const { catalogue, db } = createTestBot();
+
+  assert.equal(extractValidUntil("推廣期：即日起至2027年1月17日", "2026-12-28"), "2027-01-17");
+  assert.equal(extractValidUntil("由2026年11月25日至12月31日", "2026-12-28"), "2026-12-31");
+  assert.equal(extractValidUntil("適用於 2027 年 1 月 2 日至 31 日", "2026-12-28"), "2027-01-31");
+
+  const sampleCandidates = [
+    {
+      source: "FlyForMiles (小斯)",
+      title: "【中銀分期「易達錢」- 稅季貸款優惠】實際年利率低至1.38%",
+      link: "https://example.com/loan",
+      publishedAt: "2026-12-27T10:00:00Z",
+      body: "稅季貸款現金回贈高達HK$25,000",
+    },
+    {
+      source: "FlyForMiles (小斯)",
+      title: "【DBS Black 額外迎新】經小斯申請指定DBS信用卡送高達HK$850",
+      link: "https://example.com/competitor",
+      publishedAt: "2026-12-27T10:00:00Z",
+      body: "經小斯申請送超市禮券",
+    },
+    {
+      source: "FlyForMiles (小斯)",
+      title: "【恒生信用卡7-Eleven換購優惠】$71換購恒生特別版匹克球球拍！enJoy卡綁定yuu享3X積分！",
+      link: "https://flyformiles.hk/88888",
+      publishedAt: "2026-12-26T10:00:00Z",
+      body: "由即日起至2027年1月17日，憑合資格恒生信用卡於香港7-Eleven店舖簽賬滿HK$200，即可$71換購特別版球拍，enJoy卡綁定yuu享3X積分！",
+    },
+    {
+      source: "香港媒體優惠雷達",
+      title: "大灣區航空x Citi卡85折機票優惠！東京大阪航點適用 - U Travel",
+      link: "https://utravel.com.hk/99999",
+      publishedAt: "2026-12-27T08:00:00Z",
+      body: "憑Citi信用卡預訂大灣區航空機票並輸入優惠碼「CITI85」即享85折優惠，有效期至2027年2月28日。",
+    },
+  ];
+
+  // Disable external AI calls in unit test
+  const res = await scanAndDistillPromos({
+    catalogue,
+    rawCandidates: sampleCandidates,
+    todayHkt: "2026-12-28",
+    fetchImpl: async () => ({ ok: false, status: 500 }),
+  });
+
+  assert.equal(res.matchedCount, 2);
+  const citiDeal = res.promos.find((p) => p.headline.includes("大灣區航空"));
+  const hsDeal = res.promos.find((p) => p.headline.includes("7-Eleven"));
+
+  assert.ok(citiDeal);
+  assert.ok(!citiDeal.headline.includes("U Travel"));
+  assert.equal(citiDeal.validUntil, "2027-02-28");
+  assert.equal(citiDeal.sampleQuery, "買機票訂酒店 $3000");
+  assert.match(citiDeal.conditionSummary, /CITI85/);
+
+  assert.ok(hsDeal);
+  assert.equal(hsDeal.cardId, "hangseng_enjoy");
+  assert.equal(hsDeal.validUntil, "2027-01-17");
+  assert.equal(hsDeal.sampleQuery, "7-Eleven $100");
+
+  const social = formatSocialTrafficCopy(hsDeal, "hk_rebate_2026_bot");
+  assert.match(social.threadsCopy, /t\.me\/hk_rebate_2026_bot\?start=deal_p_/);
+  assert.match(social.whatsappCopy, /7-Eleven/);
+
+  db.close();
+});
+
+test("Admin Telegram preview -> 1-click publish -> Channel post + social copy + deep-link traffic tracking", async () => {
+  const { TelegramCardBot } = await import("../src/telegramBot.js");
+  const { bot, db, catalogue } = createTestBot();
+
+  const apiCalls = [];
+  const tgBot = new TelegramCardBot({
+    token: "dummy",
+    db,
+    catalogue,
+    botHandler: bot,
+    botUsername: "hk_rebate_2026_bot",
+    fetchImpl: async () => ({ ok: false, status: 500 }),
+  });
+  tgBot.callApi = async (method, payload) => {
+    apiCalls.push({ method, payload });
+    return { message_id: 700 + apiCalls.length, ok: true };
+  };
+
+  const adminChatId = 90001;
+  const visitorChatId = 90002;
+
+  // 1. Admin binds public broadcast channel
+  await tgBot.handleTextMessage(adminChatId, "/setchannel @hk_card_deals");
+  assert.equal(tgBot.getPromoChannelId(), "@hk_card_deals");
+
+  // 2. Run scan with 2 candidate deals -> pushes previews to Admin, NOT yet public in Bot
+  const scanRes = await tgBot.runScanAndNotifyAdmin({
+    triggerChatId: adminChatId,
+    rawCandidates: [
+      {
+        source: "FlyForMiles (小斯)",
+        title: "【滙豐Mastercard優惠】專有簽賬獎賞高達$850「獎賞錢」！",
+        link: "https://flyformiles.hk/hsbc850",
+        publishedAt: "2026-12-27T04:00:00Z",
+        body: "於Reward+登記並累積合資格餐飲簽賬滿HK$8,000，享高達$850「獎賞錢」！推廣期至2027年1月31日。",
+      },
+      {
+        source: "FlyForMiles (小斯)",
+        title: "【恒生信用卡利園區優惠】簽賬享高達HK$2,000電子禮券！",
+        link: "https://flyformiles.hk/leegardens",
+        publishedAt: "2026-12-27T05:00:00Z",
+        body: "即日起至2027年1月15日，於利園區手機簽賬滿HK$3,800享電子禮券。",
+      },
+    ],
+  });
+  assert.equal(scanRes.newlyInserted, 2);
+  assert.equal(scanRes.sentPreviews, 2);
+
+  // Before approval, regular user sees 0 published promos
+  assert.equal(bot.latestPromosResult("tg_90002", { todayHkt: "2026-12-28" }).promos.length, 0);
+
+  const pending = db.getPendingPromos("2026-12-28", 5);
+  assert.equal(pending.length, 2);
+  const targetPromo = pending[0];
+  const secondPromo = pending[1];
+
+  // 3. Non-admin cannot publish
+  apiCalls.length = 0;
+  await tgBot.handleCallbackQuery({
+    id: "cb_unauth",
+    message: { chat: { id: visitorChatId }, message_id: 10 },
+    data: `pubpromo:${targetPromo.id}`,
+  });
+  assert.equal(db.getPromoById(targetPromo.id).status, "pending");
+
+  // 4. Admin taps "✅ 一鍵發佈" -> broadcasts to @hk_card_deals + publishes to Bot + sends 1-tap social copy
+  apiCalls.length = 0;
+  await tgBot.handleCallbackQuery({
+    id: "cb_pub",
+    message: { chat: { id: adminChatId }, message_id: 11 },
+    data: `pubpromo:${targetPromo.id}`,
+  });
+
+  assert.equal(db.getPromoById(targetPromo.id).status, "published");
+
+  const channelPost = apiCalls.find(
+    (c) => c.method === "sendMessage" && c.payload.chat_id === "@hk_card_deals"
+  );
+  assert.ok(channelPost, "Should post approved promo to @hk_card_deals");
+  const channelButtons = channelPost.payload.reply_markup.inline_keyboard.flat();
+  assert.ok(
+    channelButtons.some((b) =>
+      b.url?.includes(`https://t.me/hk_rebate_2026_bot?start=deal_${targetPromo.id}`)
+    ),
+    "Channel post should include deep-link back into Bot calculator"
+  );
+
+  const socialMsg = apiCalls.find(
+    (c) =>
+      c.method === "sendMessage" &&
+      c.payload.chat_id === adminChatId &&
+      c.payload.text.includes("Threads / IG")
+  );
+  assert.ok(socialMsg, "Should send 1-tap copyable Threads/IG and WhatsApp short copy to Admin");
+
+  // 5. Admin skips second promo
+  await tgBot.handleCallbackQuery({
+    id: "cb_skip",
+    message: { chat: { id: adminChatId }, message_id: 12 },
+    data: `skippromo:${secondPromo.id}`,
+  });
+  assert.equal(db.getPromoById(secondPromo.id).status, "skipped");
+
+  // 6. Regular user now sees the published promo under "🔥 最新優惠"
+  const liveDeals = bot.latestPromosResult("tg_90002", { todayHkt: "2026-12-28" });
+  assert.equal(liveDeals.promos.length, 1);
+  assert.equal(liveDeals.promos[0].id, targetPromo.id);
+
+  // 7. New visitor enters Bot via Channel/Threads deep-link (/start deal_<id>)
+  apiCalls.length = 0;
+  await tgBot.handleTextMessage(visitorChatId, `/start deal_${targetPromo.id}`);
+  const landingMsg = apiCalls.find(
+    (c) => c.method === "sendMessage" && c.payload.chat_id === visitorChatId
+  );
+  assert.ok(landingMsg);
+  assert.match(landingMsg.payload.text, /即場幫你試算/);
+
+  // 8. Traffic attribution appears in /stats
+  const statsText = bot.clickStatsMessage();
+  assert.match(statsText, /已發佈 \*1\* 則/);
+  assert.match(statsText, /優惠引流點擊：\*1\*/);
+
+  db.close();
+});
+

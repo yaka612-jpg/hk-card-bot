@@ -74,6 +74,42 @@ export class BotDatabase {
         source TEXT DEFAULT 'unknown',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
+
+      CREATE TABLE IF NOT EXISTS bot_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS promo_items (
+        id TEXT PRIMARY KEY,
+        status TEXT NOT NULL DEFAULT 'pending',
+        source TEXT,
+        source_url TEXT,
+        headline TEXT NOT NULL,
+        bank_tag TEXT,
+        card_id TEXT,
+        card_name TEXT,
+        category TEXT,
+        sample_query TEXT,
+        reward_summary TEXT NOT NULL,
+        condition_summary TEXT NOT NULL,
+        valid_until TEXT,
+        hook_line TEXT,
+        score INTEGER DEFAULT 0,
+        notified_admin INTEGER DEFAULT 0,
+        channel_message_id TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        published_at TEXT
+      );
+
+      CREATE TABLE IF NOT EXISTS promo_traffic_clicks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        promo_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        source TEXT DEFAULT 'deeplink',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
     `);
   }
 
@@ -297,6 +333,183 @@ export class BotDatabase {
       .run(String(userId || "anon"), cardId, source);
   }
 
+  getSetting(key) {
+    const row = this.db
+      .prepare(`SELECT value FROM bot_settings WHERE key = ?`)
+      .get(key);
+    return row ? row.value : null;
+  }
+
+  setSetting(key, value) {
+    this.db
+      .prepare(`
+        INSERT INTO bot_settings (key, value, updated_at)
+        VALUES (?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT(key)
+        DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
+      `)
+      .run(key, String(value ?? ""));
+  }
+
+  _mapPromoRow(r) {
+    if (!r) return null;
+    return {
+      id: r.id,
+      status: r.status,
+      source: r.source || "優惠雷達",
+      sourceUrl: r.source_url || "",
+      headline: r.headline,
+      bankTag: r.bank_tag || "信用卡精選",
+      cardId: r.card_id || null,
+      cardName: r.card_name || r.bank_tag || "信用卡精選",
+      category: r.category || "local_retail",
+      sampleQuery: r.sample_query || "日常簽賬 $1000",
+      rewardSummary: r.reward_summary,
+      conditionSummary: r.condition_summary,
+      validUntil: r.valid_until || null,
+      hookLine: r.hook_line || `🔥 ${r.headline}`,
+      score: Number(r.score || 0),
+      notifiedAdmin: r.notified_admin === 1,
+      channelMessageId: r.channel_message_id || null,
+      createdAt: r.created_at,
+      publishedAt: r.published_at || null,
+    };
+  }
+
+  insertScannedPromo(promo, initialStatus = "pending") {
+    const publishedAt =
+      initialStatus === "published"
+        ? promo.publishedAt || new Date().toISOString()
+        : null;
+    const res = this.db
+      .prepare(`
+        INSERT OR IGNORE INTO promo_items (
+          id, status, source, source_url, headline, bank_tag, card_id, card_name,
+          category, sample_query, reward_summary, condition_summary, valid_until,
+          hook_line, score, notified_admin, published_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+      .run(
+        promo.id,
+        initialStatus,
+        promo.source || "優惠雷達",
+        promo.sourceUrl || "",
+        promo.headline,
+        promo.bankTag || "信用卡精選",
+        promo.cardId || null,
+        promo.cardName || promo.bankTag || "信用卡精選",
+        promo.category || "local_retail",
+        promo.sampleQuery || "日常簽賬 $1000",
+        promo.rewardSummary,
+        promo.conditionSummary,
+        promo.validUntil || null,
+        promo.hookLine || `🔥 ${promo.headline}`,
+        Number(promo.score || 0),
+        initialStatus === "published" ? 1 : 0,
+        publishedAt
+      );
+    return res.changes > 0;
+  }
+
+  getPromoById(id) {
+    const row = this.db
+      .prepare(`SELECT * FROM promo_items WHERE id = ?`)
+      .get(id);
+    return this._mapPromoRow(row);
+  }
+
+  getUnnotifiedPendingPromos(todayHkt, limit = 5) {
+    const rows = this.db
+      .prepare(`
+        SELECT * FROM promo_items
+        WHERE status = 'pending'
+          AND notified_admin = 0
+          AND (valid_until IS NULL OR valid_until >= ?)
+        ORDER BY score DESC, created_at DESC
+        LIMIT ?
+      `)
+      .all(todayHkt, limit);
+    return rows.map((r) => this._mapPromoRow(r));
+  }
+
+  getPendingPromos(todayHkt, limit = 5) {
+    const rows = this.db
+      .prepare(`
+        SELECT * FROM promo_items
+        WHERE status = 'pending'
+          AND (valid_until IS NULL OR valid_until >= ?)
+        ORDER BY score DESC, created_at DESC
+        LIMIT ?
+      `)
+      .all(todayHkt, limit);
+    return rows.map((r) => this._mapPromoRow(r));
+  }
+
+  markPromoNotified(id) {
+    this.db
+      .prepare(`UPDATE promo_items SET notified_admin = 1 WHERE id = ?`)
+      .run(id);
+  }
+
+  updatePromoStatus(id, status, channelMessageId = null) {
+    if (status === "published") {
+      this.db
+        .prepare(`
+          UPDATE promo_items
+          SET status = 'published',
+              notified_admin = 1,
+              published_at = COALESCE(published_at, CURRENT_TIMESTAMP),
+              channel_message_id = COALESCE(?, channel_message_id)
+          WHERE id = ?
+        `)
+        .run(channelMessageId ? String(channelMessageId) : null, id);
+    } else {
+      this.db
+        .prepare(`
+          UPDATE promo_items
+          SET status = ?, notified_admin = 1
+          WHERE id = ?
+        `)
+        .run(status, id);
+    }
+    return this.getPromoById(id);
+  }
+
+  getPublishedPromos(todayHkt, limit = 5) {
+    const rows = this.db
+      .prepare(`
+        SELECT * FROM promo_items
+        WHERE status = 'published'
+          AND (valid_until IS NULL OR valid_until >= ?)
+        ORDER BY published_at DESC, score DESC
+        LIMIT ?
+      `)
+      .all(todayHkt, limit);
+    return rows.map((r) => this._mapPromoRow(r));
+  }
+
+  seedPublishedPromos(promos = [], todayHkt = "2000-01-01") {
+    let seeded = 0;
+    for (const p of promos) {
+      if (!p?.id || !p?.headline) continue;
+      if (p.validUntil && p.validUntil < todayHkt) continue;
+      if (this.insertScannedPromo(p, "published")) {
+        seeded += 1;
+      }
+    }
+    return seeded;
+  }
+
+  logPromoTrafficClick({ promoId, userId, source = "deeplink" }) {
+    this.ensureUser(String(userId || "anon"));
+    this.db
+      .prepare(`
+        INSERT INTO promo_traffic_clicks (promo_id, user_id, source)
+        VALUES (?, ?, ?)
+      `)
+      .run(promoId, String(userId || "anon"), source);
+  }
+
   getClickStats(limit = 10) {
     const totalUsers = this.db.prepare(`SELECT COUNT(*) as c FROM users`).get().c;
     const totalQueries = this.db.prepare(`SELECT COUNT(*) as c FROM spend_logs`).get().c;
@@ -321,6 +534,31 @@ export class BotDatabase {
       `)
       .all(limit);
 
+    const publishedPromosCount = this.db
+      .prepare(`SELECT COUNT(*) as c FROM promo_items WHERE status = 'published'`)
+      .get().c;
+    const pendingPromosCount = this.db
+      .prepare(`SELECT COUNT(*) as c FROM promo_items WHERE status = 'pending'`)
+      .get().c;
+    const totalPromoTrafficClicks = this.db
+      .prepare(`SELECT COUNT(*) as c FROM promo_traffic_clicks`)
+      .get().c;
+    const promoClicksToday = this.db
+      .prepare(
+        `SELECT COUNT(*) as c FROM promo_traffic_clicks WHERE date(created_at, '+8 hours') = date('now', '+8 hours')`
+      )
+      .get().c;
+    const topPromos = this.db
+      .prepare(`
+        SELECT t.promo_id, p.headline, COUNT(*) as clicks
+        FROM promo_traffic_clicks t
+        LEFT JOIN promo_items p ON p.id = t.promo_id
+        GROUP BY t.promo_id
+        ORDER BY clicks DESC
+        LIMIT 5
+      `)
+      .all();
+
     return {
       totalUsers,
       totalQueries,
@@ -328,6 +566,11 @@ export class BotDatabase {
       clicksToday,
       clicksLast7d,
       topCards,
+      publishedPromosCount,
+      pendingPromosCount,
+      totalPromoTrafficClicks,
+      promoClicksToday,
+      topPromos,
     };
   }
 

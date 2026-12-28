@@ -515,6 +515,23 @@ export function createWhatsAppWebhookHandler({ botHandler, db, catalogue }) {
       return;
     }
 
+    // 8b. Latest promos ("wa:promos")
+    if (actionId === "wa:promos") {
+      const reply = botHandler.latestPromosMessage(userId);
+      await sendWhatsAppButtons(
+        from,
+        reply,
+        [
+          { id: "wa:banks:0", title: "➕ 加／減卡" },
+          { id: "wa:wallet", title: "👛 我嘅卡" },
+          { id: "wa:carry", title: "🎒 今日帶咩卡" },
+        ],
+        cfg.accessToken,
+        cfg.phoneNumberId
+      );
+      return;
+    }
+
     // 9. Welcome / help ("hi", "hello", "help", "menu", "開始")
     if (
       ["hi", "hello", "help", "menu", "start", "你好", "開始", "點用", "幫手"].includes(
@@ -526,9 +543,9 @@ export function createWhatsAppWebhookHandler({ botHandler, db, catalogue }) {
         from,
         reply,
         [
+          { id: "wa:promos", title: "🔥 最新優惠" },
           { id: "wa:banks:0", title: "➕ 加／減卡" },
           { id: "wa:wallet", title: "👛 我嘅卡" },
-          { id: "wa:carry", title: "🎒 今日帶咩卡" },
         ],
         cfg.accessToken,
         cfg.phoneNumberId

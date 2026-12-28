@@ -1,4 +1,6 @@
 import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
 import { BotDatabase } from "./db.js";
 import { CardCatalogue } from "./cardCatalogue.js";
 import { CardBotHandler } from "./botLogic.js";
@@ -7,13 +9,26 @@ import {
   ALL_PAYMENT_METHOD_KEYS,
   formatPaymentMethods,
 } from "./rebateEngine.js";
+import {
+  DEFAULT_BOT_USERNAME,
+  getTodayHkt,
+  scanAndDistillPromos,
+  buildBotDeepLink,
+  formatAdminPromoPreview,
+  formatChannelPromoPost,
+  formatSocialTrafficCopy,
+} from "./promoRadar.js";
 
-export function toTelegramHtml(text) {
-  // 1. Escape HTML special chars
-  let escaped = String(text || "")
+export function escapeHtml(text) {
+  return String(text || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+export function toTelegramHtml(text) {
+  // 1. Escape HTML special chars
+  let escaped = escapeHtml(text);
 
   // 2. Convert `inline code` -> <code>...</code>
   escaped = escaped.replace(/`([^`\n]+)`/g, "<code>$1</code>");
@@ -26,20 +41,44 @@ export function toTelegramHtml(text) {
 
 export const MAIN_REPLY_KEYBOARD = {
   keyboard: [
-    [{ text: "🎒 今日帶咩卡" }, { text: "👛 我嘅卡" }],
-    [{ text: "➕ 加／減卡" }, { text: "💳 付款方式" }],
-    [{ text: "🌟 新卡推介" }, { text: "❓ 點樣用" }],
+    [{ text: "🔥 最新優惠" }, { text: "🎒 今日帶咩卡" }],
+    [{ text: "👛 我嘅卡" }, { text: "➕ 加／減卡" }],
+    [{ text: "💳 付款方式" }, { text: "🌟 新卡推介" }],
   ],
   resize_keyboard: true,
   is_persistent: true,
 };
 
+const PUBLISHED_SNAPSHOT_PATH = path.resolve(
+  process.cwd(),
+  "data/published_promos.json"
+);
+
 export class TelegramCardBot {
-  constructor({ token, db, catalogue, botHandler }) {
+  constructor({
+    token,
+    db,
+    catalogue,
+    botHandler,
+    botUsername,
+    fetchImpl,
+    publishedSnapshotPath = null,
+  } = {}) {
     this.token = token;
     this.db = db;
     this.catalogue = catalogue;
     this.bot = botHandler;
+    this.botUsername =
+      (
+        botUsername ||
+        process.env.TG_BOT_USERNAME ||
+        db?.getSetting?.("bot_username") ||
+        DEFAULT_BOT_USERNAME
+      )
+        .replace(/^@/, "")
+        .trim() || DEFAULT_BOT_USERNAME;
+    this.fetchImpl = fetchImpl || fetch;
+    this.publishedSnapshotPath = publishedSnapshotPath;
     this.offset = 0;
     this.running = false;
   }
@@ -272,13 +311,99 @@ export class TelegramCardBot {
     ].join("\n");
   }
 
+  async sendLatestPromos(chatId, userId) {
+    const { text, promos } = this.bot.latestPromosResult(userId);
+    await this.callApi("sendMessage", {
+      chat_id: chatId,
+      text: toTelegramHtml(text),
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: this.buildLatestPromosInlineKeyboard(promos),
+    });
+  }
+
+  async sendPromoLanding(chatId, userId, promoId, trafficSource = "deeplink") {
+    const res = this.bot.promoLandingResult(userId, promoId, {
+      omitInlineUrls: true,
+      trafficSource,
+    });
+    if (!res.found) {
+      await this.sendLatestPromos(chatId, userId);
+      return;
+    }
+    await this.callApi("sendMessage", {
+      chat_id: chatId,
+      text: toTelegramHtml(res.text),
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: this.buildActionInlineKeyboard(
+        res.recommendedCards,
+        userId,
+        `promo_${res.promo.id}`,
+        res.promo
+      ),
+    });
+  }
+
   async handleTextMessage(chatId, rawText) {
     const userId = `tg_${chatId}`;
     const trimmed = String(rawText || "").trim();
 
-    // Strip Telegram slash commands & button emojis
+    // 1. /start with optional traffic deep-link payload (?start=deal_<id> | apply_<cardId> | promos)
+    const startMatch = trimmed.match(/^\/start(?:\s+(.+))?$/i);
+    if (startMatch) {
+      const payload = (startMatch[1] || "").trim();
+      if (payload === "promos" || payload === "deals") {
+        await this.sendLatestPromos(chatId, userId);
+        return;
+      }
+      if (payload.startsWith("deal_")) {
+        const promoId = payload.slice(5).trim();
+        await this.sendPromoLanding(chatId, userId, promoId, "tg_deeplink");
+        return;
+      }
+      if (payload.startsWith("apply_")) {
+        const cardId = payload.slice(6).trim();
+        const card = this.catalogue.getCardById(cardId);
+        if (card) {
+          this.db.logReferralClick({
+            userId,
+            cardId: card.id,
+            source: "channel_deeplink",
+          });
+          const detail = this.bot.cardApplyDetailMessage(card);
+          await this.callApi("sendMessage", {
+            chat_id: chatId,
+            text: toTelegramHtml(detail.text),
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+            reply_markup: {
+              inline_keyboard: [
+                ...(detail.url
+                  ? [[{ text: `🔗 前往申請 ${card.name.zh}`, url: detail.url }]]
+                  : []),
+                [
+                  { text: "➕ 我都有呢張卡", callback_data: `addcard:${card.id}` },
+                  { text: "🔥 最新優惠", callback_data: "promos:list" },
+                ],
+              ],
+            },
+          });
+          return;
+        }
+      }
+
+      await this.callApi("sendMessage", {
+        chat_id: chatId,
+        text: toTelegramHtml(this.bot.helpMessage(userId)),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: MAIN_REPLY_KEYBOARD,
+      });
+      return;
+    }
+
     if (
-      trimmed === "/start" ||
       trimmed === "/help" ||
       trimmed === "❓ 點樣用" ||
       trimmed === "📖 點樣用"
@@ -290,6 +415,16 @@ export class TelegramCardBot {
         disable_web_page_preview: true,
         reply_markup: MAIN_REPLY_KEYBOARD,
       });
+      return;
+    }
+
+    if (
+      trimmed === "/promos" ||
+      trimmed === "/deals" ||
+      trimmed === "🔥 最新優惠" ||
+      trimmed === "最新優惠"
+    ) {
+      await this.sendLatestPromos(chatId, userId);
       return;
     }
 
@@ -354,17 +489,29 @@ export class TelegramCardBot {
     }
 
     if (trimmed === "/myid") {
+      const ch = this.getPromoChannelId();
       await this.callApi("sendMessage", {
         chat_id: chatId,
-        text: toTelegramHtml(`🆔 你嘅 Chat ID 係：\`${chatId}\`\n\n如要鎖定管理員權限，可喺 Railway / Render Variables 設定 \`ADMIN_CHAT_ID=${chatId}\`。`),
+        text: toTelegramHtml(
+          [
+            `🆔 你嘅 Chat ID 係：\`${chatId}\``,
+            `📢 目前綁定公開頻道：${ch ? `\`${ch}\`` : "未設定（可用 `/setchannel @頻道名` 綁定）"}`,
+            "",
+            `如要鎖定管理員權限，可喺 Railway / Render Variables 設定 \`ADMIN_CHAT_ID=${chatId}\`。`,
+          ].join("\n")
+        ),
         parse_mode: "HTML",
         reply_markup: MAIN_REPLY_KEYBOARD,
       });
       return;
     }
 
-    // Admin commands: /setlink, /links, /stats
+    // Admin commands: /scan, /radar, /pending, /setchannel, /setlink, /links, /stats
     if (
+      trimmed === "/scan" ||
+      trimmed === "/radar" ||
+      trimmed === "/pending" ||
+      trimmed.startsWith("/setchannel") ||
       trimmed === "/stats" ||
       trimmed === "/links" ||
       trimmed.startsWith("/setlink")
@@ -376,6 +523,75 @@ export class TelegramCardBot {
         });
         return;
       }
+      this.rememberAdminIfUnset(chatId);
+
+      if (trimmed.startsWith("/setchannel")) {
+        const arg = trimmed.replace(/^\/setchannel\s*/i, "").trim();
+        if (!arg) {
+          const cur = this.getPromoChannelId();
+          await this.callApi("sendMessage", {
+            chat_id: chatId,
+            text: toTelegramHtml(
+              [
+                "📢 *設定公開優惠廣播 Channel*",
+                `目前設定：${cur ? `\`${cur}\`` : "未綁定"}`,
+                "",
+                "步驟：",
+                "1. 先將呢個 Bot 加入你嘅公開 Telegram Channel 做管理員（開啟 Post Messages 權限）",
+                "2. 輸入：`/setchannel @你嘅頻道名`（或 `/setchannel off` 停用頻道推送）",
+              ].join("\n")
+            ),
+            parse_mode: "HTML",
+            reply_markup: MAIN_REPLY_KEYBOARD,
+          });
+          return;
+        }
+        if (["off", "none", "clear", "停用"].includes(arg.toLowerCase())) {
+          this.db.setSetting("promo_channel_id", "");
+          await this.callApi("sendMessage", {
+            chat_id: chatId,
+            text: "✅ 已停用 Telegram Channel 自動出 Post（審批後仍會上架 Bot 內「🔥 最新優惠」並出社交文案）。",
+          });
+          return;
+        }
+        this.db.setSetting("promo_channel_id", arg);
+        await this.callApi("sendMessage", {
+          chat_id: chatId,
+          text: toTelegramHtml(
+            `✅ 已綁定公開優惠 Channel：\`${arg}\`\n之後你喺預覽卡撳 *「✅ 一鍵發佈」* 就會自動出 Post 引流返 Bot！`
+          ),
+          parse_mode: "HTML",
+        });
+        return;
+      }
+
+      if (trimmed === "/scan" || trimmed === "/radar") {
+        await this.callApi("sendMessage", {
+          chat_id: chatId,
+          text: "🔍 正在自動掃描全港最新信用卡優惠並精簡重點，請稍候約 5 秒…",
+        });
+        await this.runScanAndNotifyAdmin({
+          triggerChatId: chatId,
+          forceShowPending: true,
+        });
+        return;
+      }
+
+      if (trimmed === "/pending") {
+        const pending = this.db.getPendingPromos(getTodayHkt(), 5);
+        if (pending.length === 0) {
+          await this.callApi("sendMessage", {
+            chat_id: chatId,
+            text: "✅ 目前冇待審批嘅優惠！輸入 /scan 可即時掃描最新優惠。",
+          });
+          return;
+        }
+        for (const p of pending) {
+          await this.sendAdminPromoPreview(chatId, p);
+        }
+        return;
+      }
+
       let reply = "";
       if (trimmed === "/stats") {
         reply = this.bot.clickStatsMessage();
@@ -410,6 +626,11 @@ export class TelegramCardBot {
 
     // Check if this is a standard non-spend command vs a spend query
     const lower = trimmed.toLowerCase();
+    if (["優惠", "著數", "精選優惠", "今日優惠", "promos", "deals"].includes(lower)) {
+      await this.sendLatestPromos(chatId, userId);
+      return;
+    }
+
     const isNonSpendCommand =
       ["hi", "hello", "help", "menu", "start", "你好", "幫手", "目錄", "點用",
        "銀行", "睇銀行", "所有銀行", "卡庫", "所有卡", "睇卡",
@@ -443,13 +664,271 @@ export class TelegramCardBot {
     });
   }
 
+  getAdminChatId() {
+    const envAdmin = (process.env.ADMIN_CHAT_ID || "").trim();
+    if (envAdmin) return envAdmin;
+    return (this.db.getSetting("admin_chat_id") || "").trim();
+  }
+
+  rememberAdminIfUnset(chatId) {
+    if (!(process.env.ADMIN_CHAT_ID || "").trim() && !this.db.getSetting("admin_chat_id")) {
+      this.db.setSetting("admin_chat_id", String(chatId));
+    }
+  }
+
   isAdmin(chatId) {
-    const adminId = (process.env.ADMIN_CHAT_ID || "").trim();
+    const adminId = this.getAdminChatId();
     if (!adminId) return true;
     return String(chatId) === adminId;
   }
 
-  buildActionInlineKeyboard(recommendedCards = [], userId = "anon", source = "spend") {
+  getPromoChannelId() {
+    const envChannel = (process.env.PROMO_CHANNEL_ID || "").trim();
+    if (envChannel) return envChannel;
+    return (this.db.getSetting("promo_channel_id") || "").trim();
+  }
+
+  buildLatestPromosInlineKeyboard(promos = []) {
+    const rows = [];
+    const badges = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
+    promos.forEach((p, idx) => {
+      rows.push([
+        {
+          text: `🧮 試算 ${badges[idx] || idx + 1} ${p.bankTag}（${p.sampleQuery}）`,
+          callback_data: `dealcalc:${p.id}`,
+        },
+      ]);
+    });
+
+    const promosDeepLink = buildBotDeepLink(this.botUsername, "promos");
+    const shareText = encodeURIComponent(
+      "全港最新信用卡優惠精選懶人包！仲可以 1 秒計埋你手上邊張卡回贈最高："
+    );
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(promosDeepLink)}&text=${shareText}`;
+
+    rows.push([
+      { text: "➕ 加／減我嘅卡", callback_data: "banks:list" },
+      { text: "📤 分享優惠榜", url: shareUrl },
+    ]);
+    return { inline_keyboard: rows };
+  }
+
+  buildAdminPreviewKeyboard(promo) {
+    return {
+      inline_keyboard: [
+        [
+          { text: "✅ 一鍵發佈", callback_data: `pubpromo:${promo.id}` },
+          { text: "❌ 略過", callback_data: `skippromo:${promo.id}` },
+        ],
+        [
+          {
+            text: "📱 出 Threads / IG / WA 吸流短文案",
+            callback_data: `socpromo:${promo.id}`,
+          },
+        ],
+      ],
+    };
+  }
+
+  buildChannelPostKeyboard(promo) {
+    const rows = [
+      [
+        {
+          text: `🧮 一撳即計「${promo.sampleQuery}」邊張最抵`,
+          url: buildBotDeepLink(this.botUsername, `deal_${promo.id}`),
+        },
+      ],
+    ];
+
+    if (promo.cardId) {
+      const card = this.catalogue.getCardById(promo.cardId);
+      if (card) {
+        const shortName = card.name.zh.replace(/信用卡$|卡$/, "").trim();
+        const hasPublicBase = Boolean((process.env.PUBLIC_BASE_URL || "").trim());
+        const eff = this.bot.getEffectiveReferral(card);
+        const hasRealRef =
+          eff.url && !eff.url.includes("example.com/apply/");
+
+        if (hasPublicBase && hasRealRef) {
+          rows.push([
+            {
+              text: `🎁 立即申請 ${shortName}（賺迎新）`,
+              url: this.bot.getTrackedUrl(card, "channel", `channel_${promo.id}`),
+            },
+          ]);
+        } else {
+          rows.push([
+            {
+              text: `🎁 查看 ${shortName} 迎新／申請`,
+              url: buildBotDeepLink(this.botUsername, `apply_${card.id}`),
+            },
+          ]);
+        }
+      }
+    }
+
+    rows.push([
+      {
+        text: "🔥 睇全港最新信用卡優惠榜",
+        url: buildBotDeepLink(this.botUsername, "promos"),
+      },
+    ]);
+
+    return { inline_keyboard: rows };
+  }
+
+  async sendAdminPromoPreview(chatId, promo) {
+    await this.callApi("sendMessage", {
+      chat_id: chatId,
+      text: toTelegramHtml(formatAdminPromoPreview(promo)),
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: this.buildAdminPreviewKeyboard(promo),
+    });
+    this.db.markPromoNotified(promo.id);
+  }
+
+  async sendSocialCopyMessage(chatId, promo) {
+    const { threadsCopy, whatsappCopy } = formatSocialTrafficCopy(
+      promo,
+      this.botUsername
+    );
+    const html = [
+      "📱 <b>即貼吸流短文案</b>（撳一下灰底文字即自動複製全文！）",
+      "",
+      "🧵 <b>Threads / IG / FB 懶人包版：</b>",
+      `<code>${escapeHtml(threadsCopy)}</code>`,
+      "",
+      "🟢 <b>WhatsApp Channel / 群組版：</b>",
+      `<code>${escapeHtml(whatsappCopy)}</code>`,
+    ].join("\n");
+
+    await this.callApi("sendMessage", {
+      chat_id: chatId,
+      text: html,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    });
+  }
+
+  savePublishedSnapshot() {
+    if (!this.publishedSnapshotPath) return;
+    try {
+      const active = this.db.getPublishedPromos(getTodayHkt(), 20);
+      fs.writeFileSync(
+        this.publishedSnapshotPath,
+        JSON.stringify(
+          {
+            updated_at: new Date().toISOString(),
+            promos: active,
+          },
+          null,
+          2
+        ) + "\n"
+      );
+    } catch {
+      // Ignore on read-only filesystems
+    }
+  }
+
+  async publishPromo(promoId) {
+    const promo = this.db.getPromoById(promoId);
+    if (!promo) return { ok: false, reason: "not_found" };
+
+    let channelMessageId = null;
+    let channelPosted = false;
+    let channelError = null;
+    const channelId = this.getPromoChannelId();
+
+    if (channelId) {
+      try {
+        const sent = await this.callApi("sendMessage", {
+          chat_id: channelId,
+          text: toTelegramHtml(formatChannelPromoPost(promo)),
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+          reply_markup: this.buildChannelPostKeyboard(promo),
+        });
+        channelMessageId = sent?.message_id ? String(sent.message_id) : null;
+        channelPosted = true;
+      } catch (err) {
+        channelError = err.message;
+      }
+    }
+
+    const updated = this.db.updatePromoStatus(promoId, "published", channelMessageId);
+    this.savePublishedSnapshot();
+
+    return {
+      ok: true,
+      promo: updated,
+      channelId,
+      channelPosted,
+      channelError,
+    };
+  }
+
+  async runScanAndNotifyAdmin({
+    triggerChatId = null,
+    forceShowPending = false,
+    rawCandidates = null,
+  } = {}) {
+    const todayHkt = getTodayHkt();
+    const scanRes = await scanAndDistillPromos({
+      catalogue: this.catalogue,
+      rawCandidates,
+      todayHkt,
+      maxResults: 8,
+      fetchImpl: this.fetchImpl,
+    });
+
+    let newlyInserted = 0;
+    for (const p of scanRes.promos) {
+      if (this.db.insertScannedPromo(p, "pending")) {
+        newlyInserted += 1;
+      }
+    }
+
+    const targetChatId = triggerChatId || this.getAdminChatId();
+    if (!targetChatId) {
+      return { ...scanRes, newlyInserted, sentPreviews: 0 };
+    }
+
+    const toSend = forceShowPending
+      ? this.db.getPendingPromos(todayHkt, 5)
+      : this.db.getUnnotifiedPendingPromos(todayHkt, 5);
+
+    if (triggerChatId) {
+      const ch = this.getPromoChannelId();
+      await this.callApi("sendMessage", {
+        chat_id: triggerChatId,
+        text: toTelegramHtml(
+          [
+            `📡 *優惠雷達掃描完成*`,
+            `• 掃描文章：*${scanRes.scannedCount}* 篇 → 提煉有效優惠：*${scanRes.matchedCount}* 則（新增 *${newlyInserted}* 則）`,
+            `• 廣播頻道：${ch ? `\`${ch}\`` : "未綁定（只上架 Bot「🔥 最新優惠」，可用 `/setchannel @頻道名` 綁定）"}`,
+            toSend.length > 0
+              ? `👇 以下係最高分嘅 *${toSend.length}* 則待審批優惠，撳 *「✅ 一鍵發佈」* 即可出街＋自動出 Threads/WA 文案：`
+              : "✅ 暫時冇未審批嘅新優惠！",
+          ].join("\n")
+        ),
+        parse_mode: "HTML",
+      });
+    }
+
+    for (const p of toSend) {
+      await this.sendAdminPromoPreview(targetChatId, p);
+    }
+
+    return { ...scanRes, newlyInserted, sentPreviews: toSend.length };
+  }
+
+  buildActionInlineKeyboard(
+    recommendedCards = [],
+    userId = "anon",
+    source = "spend",
+    activePromo = null
+  ) {
     const rows = [];
     const hasPublicBase = Boolean((process.env.PUBLIC_BASE_URL || "").trim());
 
@@ -472,14 +951,19 @@ export class TelegramCardBot {
       }
     }
 
+    const shareTargetUrl = activePromo
+      ? buildBotDeepLink(this.botUsername, `deal_${activePromo.id}`)
+      : `https://t.me/${this.botUsername}`;
     const shareText = encodeURIComponent(
-      "呢個香港信用卡回贈 Bot 好方便！埋單前打句「壽司郎 $600」即刻計晒即用最抵＋需登記回贈，仲識提今日帶咩卡："
+      activePromo
+        ? `${activePromo.headline} — ${activePromo.rewardSummary}！一撳即計你手頭邊張卡最抵：`
+        : "呢個香港信用卡回贈 Bot 好方便！埋單前打句「壽司郎 $600」即刻計晒即用最抵＋需登記回贈，仲識提今日帶咩卡："
     );
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me/hk_rebate_2026_bot")}&text=${shareText}`;
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareTargetUrl)}&text=${shareText}`;
 
     rows.push([
+      { text: "🔥 最新優惠", callback_data: "promos:list" },
       { text: "🎒 今日帶咩卡", callback_data: "carry:scene:daily" },
-      { text: "💳 付款方式", callback_data: "pay:menu" },
       { text: "📤 分享", url: shareUrl },
     ]);
 
@@ -822,6 +1306,138 @@ export class TelegramCardBot {
       return;
     }
 
+    if (data === "promos:list") {
+      await this.callApi("answerCallbackQuery", { callback_query_id: cb.id });
+      await this.sendLatestPromos(chatId, userId);
+      return;
+    }
+
+    if (data.startsWith("dealcalc:")) {
+      const promoId = data.slice("dealcalc:".length).trim();
+      await this.callApi("answerCallbackQuery", {
+        callback_query_id: cb.id,
+        text: "🧮 正在即場計算最抵信用卡…",
+      });
+      await this.sendPromoLanding(chatId, userId, promoId, "bot_promos");
+      return;
+    }
+
+    if (data.startsWith("addcard:")) {
+      const cardId = data.slice("addcard:".length).trim();
+      const card = this.catalogue.getCardById(cardId);
+      if (card) {
+        this.db.addUserCard(userId, card.id);
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: `✅ 已將 ${card.name.zh} 加入你嘅銀包！`,
+        });
+      } else {
+        await this.callApi("answerCallbackQuery", { callback_query_id: cb.id });
+      }
+      return;
+    }
+
+    if (
+      data.startsWith("pubpromo:") ||
+      data.startsWith("skippromo:") ||
+      data.startsWith("socpromo:")
+    ) {
+      if (!this.isAdmin(chatId)) {
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: "⛔ 只限管理員操作",
+        });
+        return;
+      }
+      this.rememberAdminIfUnset(chatId);
+
+      if (data.startsWith("socpromo:")) {
+        const promoId = data.slice("socpromo:".length).trim();
+        const promo = this.db.getPromoById(promoId);
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: promo ? "📱 已生成 Threads / IG / WA 短文案" : "搵唔到呢則優惠",
+        });
+        if (promo) {
+          await this.sendSocialCopyMessage(chatId, promo);
+        }
+        return;
+      }
+
+      if (data.startsWith("skippromo:")) {
+        const promoId = data.slice("skippromo:".length).trim();
+        const promo = this.db.updatePromoStatus(promoId, "skipped");
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: "⏭️ 已略過此優惠",
+        });
+        if (promo && messageId) {
+          await this.callApi("editMessageText", {
+            chat_id: chatId,
+            message_id: messageId,
+            text: toTelegramHtml(`⏭️ *【已略過】* ${promo.headline}`),
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+          });
+        }
+        return;
+      }
+
+      if (data.startsWith("pubpromo:")) {
+        const promoId = data.slice("pubpromo:".length).trim();
+        const pubRes = await this.publishPromo(promoId);
+        if (!pubRes.ok) {
+          await this.callApi("answerCallbackQuery", {
+            callback_query_id: cb.id,
+            text: "搵唔到呢則優惠",
+          });
+          return;
+        }
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: pubRes.channelPosted
+            ? "✅ 已發佈至 Channel ＋ Bot 優惠榜！"
+            : "✅ 已上架 Bot「🔥 最新優惠」！",
+        });
+
+        const channelNote = pubRes.channelPosted
+          ? `📢 已自動出 Post 至頻道：\`${pubRes.channelId}\``
+          : pubRes.channelError
+            ? `⚠️ 頻道發佈失敗（${pubRes.channelError}），但已上架 Bot「🔥 最新優惠」`
+            : "📢 未設定公開頻道（可用 `/setchannel @頻道名` 綁定），已上架 Bot「🔥 最新優惠」";
+
+        if (messageId) {
+          await this.callApi("editMessageText", {
+            chat_id: chatId,
+            message_id: messageId,
+            text: toTelegramHtml(
+              [
+                `✅ *【已正式發佈】*`,
+                `🔥 *${pubRes.promo.headline}*`,
+                `💰 ${pubRes.promo.rewardSummary}`,
+                channelNote,
+              ].join("\n")
+            ),
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: "📱 重新出 Threads / IG / WA 短文案",
+                    callback_data: `socpromo:${pubRes.promo.id}`,
+                  },
+                ],
+              ],
+            },
+          });
+        }
+
+        await this.sendSocialCopyMessage(chatId, pubRes.promo);
+        return;
+      }
+    }
+
     if (data === "rec:portfolio") {
       await this.callApi("answerCallbackQuery", { callback_query_id: cb.id });
       const { text, recommendedCards } = this.bot.portfolioRecommendResult(userId, {
@@ -850,10 +1466,15 @@ export class TelegramCardBot {
 
   async startPolling() {
     const me = await this.callApi("getMe");
+    if (me?.username) {
+      this.botUsername = me.username;
+      this.db.setSetting("bot_username", me.username);
+    }
     await this.callApi("deleteWebhook", { drop_pending_updates: false });
     await this.callApi("setMyCommands", {
       commands: [
         { command: "start", description: "開啟信用卡回贈小助手選單" },
+        { command: "promos", description: "🔥 全港最新信用卡優惠精選" },
         { command: "banks", description: "撳掣揀銀行加／減信用卡" },
         { command: "carry", description: "今日帶咩卡（管理入電話／隨身實體卡）" },
         { command: "pay", description: "預先揀選你可用嘅付款方式" },
@@ -892,7 +1513,7 @@ export class TelegramCardBot {
 import { runDailyUpdate } from "./updatePromos.js";
 import { createWhatsAppWebhookHandler } from "./whatsappWebhook.js";
 
-function scheduleDailyHktReload(catalogue, cardsUrl) {
+function scheduleDailyHktReload(catalogue, cardsUrl, tgBot = null) {
   const runReload = async () => {
     try {
       if (cardsUrl) {
@@ -906,6 +1527,9 @@ function scheduleDailyHktReload(catalogue, cardsUrl) {
         console.log(
           `[08:00 HKT update] Promos updated & reloaded (${count} cards, updated: ${catalogue.meta?.last_updated || "n/a"})`
         );
+      }
+      if (tgBot) {
+        await tgBot.runScanAndNotifyAdmin();
       }
     } catch (err) {
       console.error("[08:00 HKT update] Failed:", err.message);
@@ -931,6 +1555,34 @@ function scheduleDailyHktReload(catalogue, cardsUrl) {
   scheduleNext();
 }
 
+function schedulePromoRadar(tgBot) {
+  const hours = Math.max(1, Number(process.env.PROMO_SCAN_INTERVAL_HOURS || 6));
+  const intervalMs = hours * 3600 * 1000;
+
+  // Initial background scan shortly after boot (pushes previews if ADMIN_CHAT_ID is known)
+  setTimeout(() => {
+    tgBot
+      .runScanAndNotifyAdmin()
+      .then((r) =>
+        console.log(
+          `[promoRadar] Initial scan: ${r.matchedCount} promos (${r.newlyInserted} new, ${r.sentPreviews} sent to admin)`
+        )
+      )
+      .catch((err) => console.warn(`[promoRadar] Initial scan warning: ${err.message}`));
+  }, 8000).unref();
+
+  setInterval(() => {
+    tgBot
+      .runScanAndNotifyAdmin()
+      .then((r) =>
+        console.log(
+          `[promoRadar] Periodic scan: ${r.matchedCount} promos (${r.newlyInserted} new, ${r.sentPreviews} sent to admin)`
+        )
+      )
+      .catch((err) => console.warn(`[promoRadar] Periodic scan warning: ${err.message}`));
+  }, intervalMs).unref();
+}
+
 // Direct CLI entrypoint when running `node src/telegramBot.js`
 if (import.meta.url === `file://${process.argv[1]}`) {
   const token = (process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || "").trim();
@@ -941,8 +1593,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   const db = new BotDatabase(process.env.DATABASE_PATH || undefined);
   const catalogue = new CardCatalogue();
+  if (fs.existsSync(PUBLISHED_SNAPSHOT_PATH)) {
+    try {
+      const snap = JSON.parse(fs.readFileSync(PUBLISHED_SNAPSHOT_PATH, "utf8"));
+      if (Array.isArray(snap?.promos)) {
+        const seeded = db.seedPublishedPromos(snap.promos, getTodayHkt());
+        if (seeded > 0) console.log(`Seeded ${seeded} published promos from snapshot`);
+      }
+    } catch (err) {
+      console.warn(`Snapshot seed skipped: ${err.message}`);
+    }
+  }
+
   const botHandler = new CardBotHandler({ db, catalogue });
-  const tgBot = new TelegramCardBot({ token, db, catalogue, botHandler });
+  const tgBot = new TelegramCardBot({
+    token,
+    db,
+    catalogue,
+    botHandler,
+    publishedSnapshotPath: PUBLISHED_SNAPSHOT_PATH,
+  });
 
   const cardsUrl = (process.env.CARDS_JSON_URL || "").trim();
   if (cardsUrl) {
@@ -951,7 +1621,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       .then((n) => console.log(`Loaded ${n} cards from CARDS_JSON_URL`))
       .catch((err) => console.warn(`Initial CARDS_JSON_URL load failed (using local file): ${err.message}`));
   }
-  scheduleDailyHktReload(catalogue, cardsUrl);
+  scheduleDailyHktReload(catalogue, cardsUrl, tgBot);
+  schedulePromoRadar(tgBot);
 
   // Health-check, WhatsApp /webhook & /go/<cardId> click-tracking redirect server
   const waWebhook = createWhatsAppWebhookHandler({ botHandler, db, catalogue });

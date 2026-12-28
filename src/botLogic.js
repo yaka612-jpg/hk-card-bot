@@ -10,6 +10,7 @@ import {
   recommendPortfolioGaps,
   recommendCarryToday,
 } from "./rebateEngine.js";
+import { getTodayHkt } from "./promoRadar.js";
 
 function pct(rate) {
   return `${Number((rate * 100).toFixed(2))}%`;
@@ -136,6 +137,13 @@ export class CardBotHandler {
       return this.portfolioRecommendMessage(userId);
     }
 
+    // 8b. Latest curated promos: "最新優惠" / "優惠" / "著數" / "promos"
+    if (
+      ["最新優惠", "優惠", "著數", "精選優惠", "今日優惠", "promos", "deals"].includes(lower)
+    ) {
+      return this.latestPromosMessage(userId);
+    }
+
     // 9. Direct bank name shortcut (e.g. user just sends "滙豐" or "HSBC")
     const bankCards = this.catalogue.getCardsByBank(text);
     if (bankCards.length > 0 && text.length <= 12) {
@@ -163,6 +171,7 @@ export class CardBotHandler {
       "",
       DIVIDER,
       "📱 *快捷鍵一覽*",
+      "• *🔥 最新優惠* — 每日精選全港最新信用卡著數",
       "• *🎒 今日帶咩卡* — 記錄電話／隨身卡＋建議帶邊張",
       "• *👛 我嘅卡* — 睇銀包同設定自選獎賞",
       "• *➕ 加／減卡* — 撳銀行逐張剔選",
@@ -807,15 +816,120 @@ export class CardBotHandler {
     return lines.join("\n");
   }
 
+  latestPromosMessage(userId) {
+    return this.latestPromosResult(userId).text;
+  }
+
+  latestPromosResult(_userId, { todayHkt = getTodayHkt(), limit = 5 } = {}) {
+    const promos = this.db.getPublishedPromos(todayHkt, limit);
+    if (promos.length === 0) {
+      return {
+        text: [
+          "🔥 *全港最新信用卡優惠精選*",
+          "",
+          "暫時未有新上架嘅限時優惠（或最新一輪優惠正等待審批發佈）。",
+          "💡 你隨時可以直接輸入消費（例如 `壽司郎 $600`、`日本旅行 $5000`）即時計邊張卡回贈最高！",
+        ].join("\n"),
+        promos: [],
+      };
+    }
+
+    const badges = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
+    const lines = [
+      "🔥 *全港最新信用卡優惠精選*",
+      "自動掃描全港銀行著數 · 精簡必睇重點",
+    ];
+
+    promos.forEach((p, idx) => {
+      const exp = p.validUntil ? `（至 ${p.validUntil}）` : "";
+      lines.push(
+        "",
+        DIVIDER,
+        `${badges[idx] || `${idx + 1}.`} *${p.headline}*`,
+        `   💰 著數：${p.rewardSummary}`,
+        `   📝 重點：${p.conditionSummary}${exp}`,
+        `   🧮 試算：\`${p.sampleQuery}\``
+      );
+    });
+
+    lines.push("", "👇 撳下面按鈕即刻試算你手頭邊張卡最抵！");
+    return {
+      text: lines.join("\n"),
+      promos,
+    };
+  }
+
+  promoLandingResult(userId, promoId, opts = {}) {
+    const promo = this.db.getPromoById(promoId);
+    if (!promo) {
+      return {
+        found: false,
+        text: "呢個限時優惠可能已經完結或下架 😅\n以下係目前最新精選優惠：\n\n" + this.latestPromosMessage(userId),
+        recommendedCards: [],
+        promo: null,
+      };
+    }
+
+    this.db.logPromoTrafficClick({
+      promoId: promo.id,
+      userId,
+      source: opts.trafficSource || "deeplink",
+    });
+
+    const expText = promo.validUntil ? `至 ${promo.validUntil}` : "額滿即止／以銀行公佈為準";
+    const headerLines = [
+      `🔥 *${promo.headline}*`,
+      `💰 *著數：*${promo.rewardSummary}`,
+      `📝 *重點：*${promo.conditionSummary}（${expText}）`,
+      "",
+      DIVIDER,
+      `🧮 *即場幫你試算：「${promo.sampleQuery}」*`,
+    ];
+
+    const advice = this.spendAdviceResult(userId, promo.sampleQuery, {
+      omitInlineUrls: Boolean(opts.omitInlineUrls),
+    });
+
+    const recommendedCards = [...advice.recommendedCards];
+    if (promo.cardId) {
+      const promoCard = this.catalogue.getCardById(promo.cardId);
+      const ownedSet = new Set(this.db.getUserCardIds(userId));
+      if (
+        promoCard &&
+        !ownedSet.has(promoCard.id) &&
+        !recommendedCards.some((c) => c.id === promoCard.id)
+      ) {
+        recommendedCards.unshift(promoCard);
+      }
+    }
+
+    return {
+      found: true,
+      promo,
+      text: `${headerLines.join("\n")}\n${advice.text}`,
+      recommendedCards: recommendedCards.slice(0, 3),
+    };
+  }
+
   clickStatsMessage() {
     const stats = this.db.getClickStats(10);
     const lines = [
-      "📊 *Bot 流量與推薦點擊統計*",
+      "📊 *Bot 流量、優惠吸客與推薦點擊統計*",
       "",
       `👥 總用戶數：*${stats.totalUsers}*`,
-      `🧾 總查詢次數：*${stats.totalQueries}*`,
+      `🧾 總回贈查詢：*${stats.totalQueries}*`,
+      `🔥 優惠庫：已發佈 *${stats.publishedPromosCount}* 則｜待審批 *${stats.pendingPromosCount}* 則`,
+      `🚀 優惠引流點擊：*${stats.totalPromoTrafficClicks}*（今日 *${stats.promoClicksToday}*）`,
       `🖱️ 推薦連結總點擊：*${stats.totalClicks}*（今日 *${stats.clicksToday}*｜近 7 日 *${stats.clicksLast7d}*）`,
     ];
+
+    if (stats.topPromos && stats.topPromos.length > 0) {
+      lines.push("", DIVIDER, "🔥 *最吸流優惠（Top 5）*");
+      stats.topPromos.forEach((row, idx) => {
+        const title = shortNote(row.headline || row.promo_id, 34);
+        lines.push(`${idx + 1}. *${title}* — *${row.clicks}* 次引流`);
+      });
+    }
 
     if (stats.topCards.length > 0) {
       lines.push("", DIVIDER, "🏆 *最受歡迎點擊卡種（Top 10）*");
