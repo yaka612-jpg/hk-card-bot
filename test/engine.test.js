@@ -462,3 +462,27 @@ test("Admin Telegram preview -> 1-click publish -> Channel post + social copy + 
   db.close();
 });
 
+test("published_promos.json seeds Bot 🔥 最新優惠 section and promotes pending items", () => {
+  const { bot, db } = createTestBot();
+  const snap = JSON.parse(
+    fs.readFileSync(new URL("../data/published_promos.json", import.meta.url), "utf8")
+  );
+  assert.ok(Array.isArray(snap.promos) && snap.promos.length >= 5);
+
+  // Pre-insert first promo as pending to simulate Railway DB after boot scan
+  db.insertScannedPromo(snap.promos[0], "pending");
+  assert.equal(db.getPromoById(snap.promos[0].id).status, "pending");
+
+  const seeded = db.seedPublishedPromos(snap.promos, "2026-12-28");
+  assert.ok(seeded >= 5);
+  assert.equal(db.getPromoById(snap.promos[0].id).status, "published");
+
+  const res = bot.latestPromosResult("tg_user", { todayHkt: "2026-12-28" });
+  assert.equal(res.promos.length, 5);
+  assert.match(res.text, /全港最新信用卡優惠精選/);
+  assert.match(res.text, /850「獎賞錢」/);
+
+  db.close();
+});
+
+

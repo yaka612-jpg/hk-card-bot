@@ -547,6 +547,7 @@ function smartTrim(text, maxLen = 46) {
 export function extractRewardAndCondition(title, bodyText = "") {
   const cleanTitle = cleanHeadline(title);
   const cleanBody = stripHtmlToText(bodyText)
+    .replace(/信用卡推介\s*[（(][\s\S]*$/i, "")
     .replace(/Continue reading[\s\S]*$/i, "")
     .replace(/The post[\s\S]*$/i, "");
   const full = `${cleanTitle}\n${cleanBody}`;

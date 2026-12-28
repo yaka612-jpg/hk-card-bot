@@ -490,12 +490,51 @@ export class BotDatabase {
 
   seedPublishedPromos(promos = [], todayHkt = "2000-01-01") {
     let seeded = 0;
+    const upsertStmt = this.db.prepare(`
+      INSERT INTO promo_items (
+        id, status, source, source_url, headline, bank_tag, card_id, card_name,
+        category, sample_query, reward_summary, condition_summary, valid_until,
+        hook_line, score, notified_admin, published_at
+      ) VALUES (?, 'published', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        status = CASE WHEN promo_items.status = 'skipped' THEN 'skipped' ELSE 'published' END,
+        headline = excluded.headline,
+        bank_tag = excluded.bank_tag,
+        card_id = excluded.card_id,
+        card_name = excluded.card_name,
+        category = excluded.category,
+        sample_query = excluded.sample_query,
+        reward_summary = excluded.reward_summary,
+        condition_summary = excluded.condition_summary,
+        valid_until = excluded.valid_until,
+        hook_line = excluded.hook_line,
+        score = excluded.score,
+        notified_admin = 1,
+        published_at = COALESCE(promo_items.published_at, excluded.published_at)
+    `);
+
     for (const p of promos) {
       if (!p?.id || !p?.headline) continue;
       if (p.validUntil && p.validUntil < todayHkt) continue;
-      if (this.insertScannedPromo(p, "published")) {
-        seeded += 1;
-      }
+      const pubAt = p.publishedAt || new Date().toISOString();
+      const res = upsertStmt.run(
+        p.id,
+        p.source || "優惠雷達",
+        p.sourceUrl || "",
+        p.headline,
+        p.bankTag || "信用卡精選",
+        p.cardId || null,
+        p.cardName || p.bankTag || "信用卡精選",
+        p.category || "local_retail",
+        p.sampleQuery || "日常簽賬 $1000",
+        p.rewardSummary,
+        p.conditionSummary,
+        p.validUntil || null,
+        p.hookLine || `🔥 ${p.headline}`,
+        Number(p.score || 0),
+        pubAt
+      );
+      if (res.changes > 0) seeded += 1;
     }
     return seeded;
   }

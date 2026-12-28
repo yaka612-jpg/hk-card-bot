@@ -714,10 +714,16 @@ export class TelegramCardBot {
   }
 
   buildAdminPreviewKeyboard(promo) {
+    const hasChannel = Boolean(this.getPromoChannelId());
     return {
       inline_keyboard: [
         [
-          { text: "✅ 一鍵發佈", callback_data: `pubpromo:${promo.id}` },
+          {
+            text: hasChannel
+              ? "✅ 發佈 Channel ＋ 優惠專區"
+              : "✅ 上架「🔥 最新優惠」",
+            callback_data: `pubpromo:${promo.id}`,
+          },
           { text: "❌ 略過", callback_data: `skippromo:${promo.id}` },
         ],
         [
@@ -906,13 +912,33 @@ export class TelegramCardBot {
           [
             `📡 *優惠雷達掃描完成*`,
             `• 掃描文章：*${scanRes.scannedCount}* 篇 → 提煉有效優惠：*${scanRes.matchedCount}* 則（新增 *${newlyInserted}* 則）`,
-            `• 廣播頻道：${ch ? `\`${ch}\`` : "未綁定（只上架 Bot「🔥 最新優惠」，可用 `/setchannel @頻道名` 綁定）"}`,
+            `• 廣播頻道：${ch ? `\`${ch}\`` : "未綁定（直接上架 Bot「🔥 最新優惠」，可用 `/setchannel @頻道名` 綁定）"}`,
             toSend.length > 0
-              ? `👇 以下係最高分嘅 *${toSend.length}* 則待審批優惠，撳 *「✅ 一鍵發佈」* 即可出街＋自動出 Threads/WA 文案：`
-              : "✅ 暫時冇未審批嘅新優惠！",
+              ? `👇 以下係最高分嘅 *${toSend.length}* 則待審批優惠，可逐張揀或撳下面一鍵全部上架：`
+              : "✅ 目前最新精選優惠已經全部上架 Bot「🔥 最新優惠」專區！",
           ].join("\n")
         ),
         parse_mode: "HTML",
+        ...(toSend.length > 0
+          ? {
+              reply_markup: {
+                inline_keyboard: [
+                  [
+                    {
+                      text: `🚀 一鍵全部上架「🔥 最新優惠」（${toSend.length} 則）`,
+                      callback_data: "puballpromos",
+                    },
+                  ],
+                ],
+              },
+            }
+          : {
+              reply_markup: {
+                inline_keyboard: [
+                  [{ text: "🔥 查看 Bot 內最新優惠專區", callback_data: "promos:list" }],
+                ],
+              },
+            }),
       });
     }
 
@@ -1338,6 +1364,7 @@ export class TelegramCardBot {
     }
 
     if (
+      data === "puballpromos" ||
       data.startsWith("pubpromo:") ||
       data.startsWith("skippromo:") ||
       data.startsWith("socpromo:")
@@ -1350,6 +1377,21 @@ export class TelegramCardBot {
         return;
       }
       this.rememberAdminIfUnset(chatId);
+
+      if (data === "puballpromos") {
+        const pending = this.db.getPendingPromos(getTodayHkt(), 5);
+        let count = 0;
+        for (const p of pending) {
+          const res = await this.publishPromo(p.id);
+          if (res.ok) count += 1;
+        }
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: `✅ 已一鍵上架 ${count} 則優惠至「🔥 最新優惠」專區！`,
+        });
+        await this.sendLatestPromos(chatId, userId);
+        return;
+      }
 
       if (data.startsWith("socpromo:")) {
         const promoId = data.slice("socpromo:".length).trim();
