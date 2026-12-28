@@ -11,6 +11,7 @@ import {
 } from "./rebateEngine.js";
 import {
   DEFAULT_BOT_USERNAME,
+  DEFAULT_PROMO_CHANNEL,
   getTodayHkt,
   scanAndDistillPromos,
   buildBotDeepLink,
@@ -722,7 +723,9 @@ export class TelegramCardBot {
   getPromoChannelId() {
     const envChannel = (process.env.PROMO_CHANNEL_ID || "").trim();
     if (envChannel) return envChannel;
-    return (this.db.getSetting("promo_channel_id") || "").trim();
+    const saved = this.db.getSetting("promo_channel_id");
+    if (saved !== null) return saved.trim();
+    return DEFAULT_PROMO_CHANNEL;
   }
 
   buildLatestPromosInlineKeyboard(promos = []) {
@@ -742,6 +745,16 @@ export class TelegramCardBot {
       "全港最新信用卡優惠精選懶人包！仲可以 1 秒計埋你手上邊張卡回贈最高："
     );
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(promosDeepLink)}&text=${shareText}`;
+
+    const ch = this.getPromoChannelId();
+    if (ch && ch.startsWith("@")) {
+      rows.push([
+        {
+          text: `📢 訂閱每日著數 Channel (${ch})`,
+          url: `https://t.me/${ch.slice(1)}`,
+        },
+      ]);
+    }
 
     rows.push([
       { text: "➕ 加／減我嘅卡", callback_data: "banks:list" },
@@ -834,7 +847,8 @@ export class TelegramCardBot {
   async sendSocialCopyMessage(chatId, promo) {
     const { threadsCopy, whatsappCopy } = formatSocialTrafficCopy(
       promo,
-      this.botUsername
+      this.botUsername,
+      this.getPromoChannelId()
     );
     const html = [
       "📱 <b>即貼吸流短文案</b>（撳一下灰底文字即自動複製全文！）",

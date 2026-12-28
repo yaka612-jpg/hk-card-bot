@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 
 export const DEFAULT_BOT_USERNAME = "hk_rebate_2026_bot";
+export const DEFAULT_PROMO_CHANNEL = "@hk_rebate_deals";
 
 const WP_API_SOURCES = [
   {
@@ -992,10 +993,18 @@ export function formatChannelPromoPost(promo) {
   ].join("\n");
 }
 
-export function formatSocialTrafficCopy(promo, botUsername = DEFAULT_BOT_USERNAME) {
+export function formatSocialTrafficCopy(
+  promo,
+  botUsername = DEFAULT_BOT_USERNAME,
+  channelId = DEFAULT_PROMO_CHANNEL
+) {
   const deepLink = buildBotDeepLink(botUsername, `deal_${promo.id}`);
   const expSuffix = promo.validUntil ? `（至 ${promo.validUntil}）` : "";
   const cleanHook = (promo.hookLine || `🔥 ${promo.headline}`).replace(/`/g, "");
+  const cleanCh = String(channelId || "").trim();
+  const channelUrl = cleanCh.startsWith("@")
+    ? `https://t.me/${cleanCh.slice(1)}`
+    : "";
 
   const threadsCopy = [
     cleanHook,
@@ -1003,6 +1012,7 @@ export function formatSocialTrafficCopy(promo, botUsername = DEFAULT_BOT_USERNAM
     `📝 留意：${promo.conditionSummary}${expSuffix}`,
     `平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「${promo.sampleQuery}」1秒計晒即用最抵：`,
     `👉 ${deepLink}`,
+    ...(channelUrl ? [`📢 每日精簡著數 Channel：${channelUrl}`] : []),
   ]
     .join("\n")
     .replace(/`/g, "'");
@@ -1012,9 +1022,10 @@ export function formatSocialTrafficCopy(promo, botUsername = DEFAULT_BOT_USERNAM
     `💰 著數：${promo.rewardSummary}`,
     `📝 重點：${promo.conditionSummary}${expSuffix}`,
     `🧮 一撳入 Bot 即計你手頭邊張卡最抵：${deepLink}`,
+    ...(channelUrl ? [`📢 每日最新著數 Channel：${channelUrl}`] : []),
   ]
     .join("\n")
     .replace(/`/g, "'");
 
-  return { threadsCopy, whatsappCopy, deepLink };
+  return { threadsCopy, whatsappCopy, deepLink, channelUrl };
 }
