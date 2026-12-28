@@ -353,7 +353,19 @@ export class TelegramCardBot {
     const startMatch = trimmed.match(/^\/start(?:\s+(.+))?$/i);
     if (startMatch) {
       const payload = (startMatch[1] || "").trim();
+      if (payload === "channel_pin") {
+        this.db.logPromoTrafficClick({
+          promoId: "channel_pin",
+          userId,
+          source: "channel_pin",
+        });
+      }
       if (payload === "promos" || payload === "deals") {
+        this.db.logPromoTrafficClick({
+          promoId: "promos_digest",
+          userId,
+          source: "promos_deeplink",
+        });
         await this.sendLatestPromos(chatId, userId);
         return;
       }
@@ -506,11 +518,13 @@ export class TelegramCardBot {
       return;
     }
 
-    // Admin commands: /scan, /radar, /pending, /setchannel, /setlink, /links, /stats
+    // Admin commands: /scan, /radar, /pending, /setchannel, /initchannel, /channelkit, /setlink, /links, /stats
     if (
       trimmed === "/scan" ||
       trimmed === "/radar" ||
       trimmed === "/pending" ||
+      trimmed === "/initchannel" ||
+      trimmed === "/channelkit" ||
       trimmed.startsWith("/setchannel") ||
       trimmed === "/stats" ||
       trimmed === "/links" ||
@@ -525,25 +539,38 @@ export class TelegramCardBot {
       }
       this.rememberAdminIfUnset(chatId);
 
+      if (trimmed === "/channelkit") {
+        await this.sendChannelLaunchKit(chatId);
+        return;
+      }
+
+      if (trimmed === "/initchannel") {
+        const ch = this.getPromoChannelId();
+        if (!ch) {
+          await this.sendChannelLaunchKit(chatId);
+          return;
+        }
+        await this.callApi("sendMessage", {
+          chat_id: chatId,
+          text: `🚀 正在幫頻道 ${ch} 自動發佈置頂開台 Post 及最新精選優惠…`,
+        });
+        const initRes = await this.initializeChannelContent(ch, { forceAll: true });
+        await this.callApi("sendMessage", {
+          chat_id: chatId,
+          text: toTelegramHtml(
+            initRes.ok
+              ? `✅ *頻道開台完成！*\n• 頻道：\`${ch}\`\n• 已發佈開台介紹 Post${initRes.pinned ? "（已自動置頂 📌）" : ""}\n• 已鋪上 *${initRes.postedCount}* 則最新信用卡優惠！`
+              : `⚠️ 發佈失敗：${initRes.error}\n請確認已將 \`@${this.botUsername}\` 加入頻道管理員並開啟「Post Messages」權限。`
+          ),
+          parse_mode: "HTML",
+        });
+        return;
+      }
+
       if (trimmed.startsWith("/setchannel")) {
         const arg = trimmed.replace(/^\/setchannel\s*/i, "").trim();
         if (!arg) {
-          const cur = this.getPromoChannelId();
-          await this.callApi("sendMessage", {
-            chat_id: chatId,
-            text: toTelegramHtml(
-              [
-                "📢 *設定公開優惠廣播 Channel*",
-                `目前設定：${cur ? `\`${cur}\`` : "未綁定"}`,
-                "",
-                "步驟：",
-                "1. 先將呢個 Bot 加入你嘅公開 Telegram Channel 做管理員（開啟 Post Messages 權限）",
-                "2. 輸入：`/setchannel @你嘅頻道名`（或 `/setchannel off` 停用頻道推送）",
-              ].join("\n")
-            ),
-            parse_mode: "HTML",
-            reply_markup: MAIN_REPLY_KEYBOARD,
-          });
+          await this.sendChannelLaunchKit(chatId);
           return;
         }
         if (["off", "none", "clear", "停用"].includes(arg.toLowerCase())) {
@@ -558,9 +585,19 @@ export class TelegramCardBot {
         await this.callApi("sendMessage", {
           chat_id: chatId,
           text: toTelegramHtml(
-            `✅ 已綁定公開優惠 Channel：\`${arg}\`\n之後你喺預覽卡撳 *「✅ 一鍵發佈」* 就會自動出 Post 引流返 Bot！`
+            `✅ 已綁定公開優惠 Channel：\`${arg}\`\n\n撳下面掣即可 **一鍵幫新頻道鋪滿置頂開台 Post ＋ 目前 5 則最新信用卡優惠** 👇`
           ),
           parse_mode: "HTML",
+          reply_markup: {
+            inline_keyboard: [
+              [
+                {
+                  text: "🚀 一鍵鋪滿開台置頂 Post ＋ 5 則最新優惠",
+                  callback_data: "initchannel",
+                },
+              ],
+            ],
+          },
         });
         return;
       }
@@ -872,6 +909,215 @@ export class TelegramCardBot {
       channelPosted,
       channelError,
     };
+  }
+
+  buildChannelWelcomePost() {
+    const text = [
+      "💳 *香港信用卡回贈・每日著數雷達*",
+      "",
+      "自動掃描全港 20 間銀行、73 張信用卡最新優惠，只揀真正高回贈著數，3 行睇晒重點、零廢話！",
+      "",
+      "✅ *即用最抵 vs 需登記* 分層顯示",
+      "✅ *埋單 1 秒試算*（打句 `壽司郎 $600`、`日本旅行 $5000` 即計）",
+      "✅ *自動扣減外幣手續費＋配對 Apple Pay / 八達通 / AlipayHK*",
+      "",
+      "👇 撳下面按鈕免費開啟信用卡回贈小助手，揀定你手頭有邊幾張卡：",
+    ].join("\n");
+
+    const markup = {
+      inline_keyboard: [
+        [
+          {
+            text: "🧮 免費開啟信用卡回贈計數 Bot",
+            url: buildBotDeepLink(this.botUsername, "channel_pin"),
+          },
+        ],
+        [
+          {
+            text: "🔥 睇全港最新信用卡優惠榜",
+            url: buildBotDeepLink(this.botUsername, "promos"),
+          },
+        ],
+      ],
+    };
+
+    return { text, markup };
+  }
+
+  async sendChannelLaunchKit(chatId) {
+    const cur = this.getPromoChannelId();
+    const suggestedName = "香港信用卡回贈・著數雷達";
+    const suggestedBio = `每日精選香港20間銀行信用卡最新回贈、迎新同限時著數，3行睇晒重點！埋單1秒計邊張卡最抵 👉 @${this.botUsername}`;
+    const suggestedHandle = "hk_card_radar";
+
+    const html = [
+      "📢 <b>30 秒開台懶人包（單撳灰底字即自動複製）</b>",
+      `目前綁定頻道：${cur ? `<code>${escapeHtml(cur)}</code>` : "未綁定"}`,
+      "",
+      "1️⃣ 喺 Telegram 撳 <b>新增頻道 (New Channel)</b>，貼上：",
+      `• 頻道名稱：<code>${escapeHtml(suggestedName)}</code>`,
+      `• 頻道簡介：<code>${escapeHtml(suggestedBio)}</code>`,
+      `• 公開連結（Public Link）：<code>${escapeHtml(suggestedHandle)}</code>（或 <code>hk_rebate_deals</code>）`,
+      "",
+      "2️⃣ 入頻道 <b>Administrators → Add Admin</b>，搜尋並加入：",
+      `👉 <code>@${escapeHtml(this.botUsername)}</code>`,
+      "",
+      "✨ <b>一加完做 Admin，我會自動偵測並即刻幫你：</b>",
+      "• 自動綁定頻道（唔使自己打指令）",
+      "• 自動出開台介紹 Post 並置頂 📌",
+      "• 自動鋪滿最新 5 則香港信用卡精選優惠！",
+    ].join("\n");
+
+    await this.callApi("sendMessage", {
+      chat_id: chatId,
+      text: html,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      ...(cur
+        ? {
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: "🚀 一鍵鋪滿開台置頂 Post ＋ 5 則最新優惠",
+                    callback_data: "initchannel",
+                  },
+                ],
+              ],
+            },
+          }
+        : {}),
+    });
+  }
+
+  async initializeChannelContent(channelId, { forceAll = false } = {}) {
+    if (!channelId) return { ok: false, error: "未設定頻道" };
+
+    // Best-effort auto-fill channel description if bot has Change Channel Info permission
+    try {
+      await this.callApi("setChatDescription", {
+        chat_id: channelId,
+        description: `每日精選香港20間銀行信用卡最新回贈、迎新同限時著數，3行睇晒重點！埋單1秒計邊張卡最抵 👉 @${this.botUsername}`,
+      });
+    } catch {
+      // Optional permission; ignore if disabled
+    }
+
+    let welcomeMsgId = null;
+    let pinned = false;
+    try {
+      const welcome = this.buildChannelWelcomePost();
+      const sentWelcome = await this.callApi("sendMessage", {
+        chat_id: channelId,
+        text: toTelegramHtml(welcome.text),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: welcome.markup,
+      });
+      welcomeMsgId = sentWelcome?.message_id || null;
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+
+    if (welcomeMsgId) {
+      try {
+        await this.callApi("pinChatMessage", {
+          chat_id: channelId,
+          message_id: welcomeMsgId,
+          disable_notification: true,
+        });
+        pinned = true;
+      } catch {
+        // Optional pin permission; ignore if disabled
+      }
+    }
+
+    const activePromos = this.db.getPublishedPromos(getTodayHkt(), 5);
+    // Post oldest -> newest so the highest/newest deal appears as the latest bottom post
+    const ordered = [...activePromos].reverse();
+    let postedCount = 0;
+
+    for (const promo of ordered) {
+      if (!forceAll && promo.channelMessageId) continue;
+      try {
+        const sent = await this.callApi("sendMessage", {
+          chat_id: channelId,
+          text: toTelegramHtml(formatChannelPromoPost(promo)),
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+          reply_markup: this.buildChannelPostKeyboard(promo),
+        });
+        if (sent?.message_id) {
+          this.db.updatePromoStatus(promo.id, "published", String(sent.message_id));
+        }
+        postedCount += 1;
+      } catch (err) {
+        console.warn(`[channelInit] Failed posting promo ${promo.id}: ${err.message}`);
+      }
+    }
+
+    return { ok: true, welcomeMsgId, pinned, postedCount };
+  }
+
+  async handleMyChatMember(memberUpdate) {
+    const chat = memberUpdate?.chat;
+    const fromId = memberUpdate?.from?.id;
+    const newStatus = memberUpdate?.new_chat_member?.status;
+    if (!chat || chat.type !== "channel") return;
+
+    if (fromId && !this.isAdmin(fromId)) {
+      return;
+    }
+    if (fromId) {
+      this.rememberAdminIfUnset(fromId);
+    }
+
+    const channelIdentifier = chat.username ? `@${chat.username}` : String(chat.id);
+
+    if (newStatus === "left" || newStatus === "kicked") {
+      const cur = this.getPromoChannelId();
+      if (cur === channelIdentifier || cur === String(chat.id)) {
+        this.db.setSetting("promo_channel_id", "");
+      }
+      return;
+    }
+
+    if (newStatus === "administrator") {
+      this.db.setSetting("promo_channel_id", channelIdentifier);
+      const alreadyInitFor = this.db.getSetting("channel_initialized_for");
+      const notifyChatId = fromId || this.getAdminChatId();
+
+      if (alreadyInitFor !== String(chat.id)) {
+        this.db.setSetting("channel_initialized_for", String(chat.id));
+        const initRes = await this.initializeChannelContent(channelIdentifier, {
+          forceAll: true,
+        });
+        if (notifyChatId) {
+          const channelLink = chat.username
+            ? `https://t.me/${chat.username}`
+            : `（私有頻道 ID：\`${chat.id}\`）`;
+          await this.callApi("sendMessage", {
+            chat_id: notifyChatId,
+            text: toTelegramHtml(
+              initRes.ok
+                ? [
+                    `🎉 *成功偵測並自動開好 Channel：「${chat.title || channelIdentifier}」！*`,
+                    "",
+                    `• 已自動綁定廣播頻道：\`${channelIdentifier}\``,
+                    `• 已自動發佈開台介紹 Post${initRes.pinned ? "（並已置頂 📌）" : ""}`,
+                    `• 已自動鋪上 *${initRes.postedCount}* 則最新香港信用卡精選優惠！`,
+                    `• 頻道傳送門：${channelLink}`,
+                    "",
+                    "之後每逢掃描到新優惠，你撳一下 *「✅ 發佈 Channel ＋ 優惠專區」* 就會自動同步出 Post 引流返 Bot！",
+                  ].join("\n")
+                : `✅ 已自動綁定頻道 \`${channelIdentifier}\`，但自動出開台 Post 時遇到權限提示：${initRes.error}（請開啟 Post Messages 權限後打 \`/initchannel\`）。`
+            ),
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+          });
+        }
+      }
+    }
   }
 
   async runScanAndNotifyAdmin({
@@ -1364,6 +1610,7 @@ export class TelegramCardBot {
     }
 
     if (
+      data === "initchannel" ||
       data === "puballpromos" ||
       data.startsWith("pubpromo:") ||
       data.startsWith("skippromo:") ||
@@ -1377,6 +1624,33 @@ export class TelegramCardBot {
         return;
       }
       this.rememberAdminIfUnset(chatId);
+
+      if (data === "initchannel") {
+        const ch = this.getPromoChannelId();
+        if (!ch) {
+          await this.callApi("answerCallbackQuery", {
+            callback_query_id: cb.id,
+            text: "請先將 Bot 加入頻道管理員！",
+          });
+          await this.sendChannelLaunchKit(chatId);
+          return;
+        }
+        await this.callApi("answerCallbackQuery", {
+          callback_query_id: cb.id,
+          text: "🚀 正在鋪滿開台置頂 Post ＋ 5 則最新優惠…",
+        });
+        const initRes = await this.initializeChannelContent(ch, { forceAll: true });
+        await this.callApi("sendMessage", {
+          chat_id: chatId,
+          text: toTelegramHtml(
+            initRes.ok
+              ? `✅ *頻道開台完成！*\n• 頻道：\`${ch}\`\n• 已發佈開台介紹 Post${initRes.pinned ? "（已自動置頂 📌）" : ""}\n• 已鋪上 *${initRes.postedCount}* 則最新信用卡優惠！`
+              : `⚠️ 發佈失敗：${initRes.error}\n請確認已將 \`@${this.botUsername}\` 加入頻道管理員並開啟「Post Messages」權限。`
+          ),
+          parse_mode: "HTML",
+        });
+        return;
+      }
 
       if (data === "puballpromos") {
         const pending = this.db.getPendingPromos(getTodayHkt(), 5);
@@ -1503,6 +1777,8 @@ export class TelegramCardBot {
       await this.handleTextMessage(update.message.chat.id, update.message.text);
     } else if (update.callback_query) {
       await this.handleCallbackQuery(update.callback_query);
+    } else if (update.my_chat_member) {
+      await this.handleMyChatMember(update.my_chat_member);
     }
   }
 
@@ -1533,7 +1809,7 @@ export class TelegramCardBot {
         const updates = await this.callApi("getUpdates", {
           offset: this.offset,
           timeout: 25,
-          allowed_updates: ["message", "callback_query"],
+          allowed_updates: ["message", "callback_query", "my_chat_member"],
         });
 
         for (const u of updates) {

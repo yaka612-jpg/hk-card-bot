@@ -485,4 +485,60 @@ test("published_promos.json seeds Bot 🔥 最新優惠 section and promotes pen
   db.close();
 });
 
+test("Adding Bot as Channel Admin (my_chat_member) auto-binds channel, pins welcome post, and seeds 5 deals", async () => {
+  const { TelegramCardBot } = await import("../src/telegramBot.js");
+  const { bot, db, catalogue } = createTestBot();
+  const snap = JSON.parse(
+    fs.readFileSync(new URL("../data/published_promos.json", import.meta.url), "utf8")
+  );
+  db.seedPublishedPromos(snap.promos, "2026-12-28");
+
+  const apiCalls = [];
+  const tgBot = new TelegramCardBot({
+    token: "dummy",
+    db,
+    catalogue,
+    botHandler: bot,
+    botUsername: "hk_rebate_2026_bot",
+  });
+  tgBot.callApi = async (method, payload) => {
+    apiCalls.push({ method, payload });
+    return { message_id: 500 + apiCalls.length, ok: true };
+  };
+
+  const ownerId = 777001;
+  await tgBot.processUpdate({
+    my_chat_member: {
+      chat: {
+        id: -1009876543210,
+        title: "香港信用卡回贈・著數雷達",
+        username: "hk_card_radar",
+        type: "channel",
+      },
+      from: { id: ownerId },
+      new_chat_member: { status: "administrator" },
+    },
+  });
+
+  // 1. Channel auto-bound
+  assert.equal(tgBot.getPromoChannelId(), "@hk_card_radar");
+
+  // 2. Bio set, welcome post sent & pinned, 5 promos posted to channel, and owner DM sent
+  assert.ok(apiCalls.some((c) => c.method === "setChatDescription" && c.payload.chat_id === "@hk_card_radar"));
+  assert.ok(apiCalls.some((c) => c.method === "pinChatMessage" && c.payload.chat_id === "@hk_card_radar"));
+  const channelMsgs = apiCalls.filter(
+    (c) => c.method === "sendMessage" && c.payload.chat_id === "@hk_card_radar"
+  );
+  assert.equal(channelMsgs.length, 6); // 1 pinned welcome post + 5 verified HK deals
+
+  const ownerDm = apiCalls.find(
+    (c) => c.method === "sendMessage" && c.payload.chat_id === ownerId
+  );
+  assert.ok(ownerDm);
+  assert.match(ownerDm.payload.text, /成功偵測並自動開好 Channel/);
+
+  db.close();
+});
+
+
 
