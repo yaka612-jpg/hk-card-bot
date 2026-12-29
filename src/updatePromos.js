@@ -125,13 +125,13 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
 
   const prompt = buildPromoPrompt(cards, feedItems, todayHkt);
 
-  // 1. OpenRouter (accessible in HK, has free models)
+  // 1. OpenRouter (accessible in HK, free router)
   if (process.env.OPENROUTER_API_KEY?.trim()) {
     const patches = await fetchOpenAiCompatPatches(
       {
         baseUrl: "https://openrouter.ai/api/v1",
         apiKey: process.env.OPENROUTER_API_KEY.trim(),
-        model: process.env.AI_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+        model: process.env.AI_MODEL || "openrouter/free",
       },
       prompt
     );
@@ -144,7 +144,7 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
       {
         baseUrl: "https://api.groq.com/openai/v1",
         apiKey: process.env.GROQ_API_KEY.trim(),
-        model: process.env.AI_MODEL || "llama-3.3-70b-versatile",
+        model: process.env.AI_MODEL || "openai/gpt-oss-120b",
       },
       prompt
     );
@@ -157,7 +157,7 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
       {
         baseUrl: "https://api.deepseek.com/v1",
         apiKey: process.env.DEEPSEEK_API_KEY.trim(),
-        model: process.env.AI_MODEL || "deepseek-chat",
+        model: process.env.AI_MODEL || "deepseek-flash",
       },
       prompt
     );

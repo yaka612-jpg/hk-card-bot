@@ -817,19 +817,19 @@ async function tryEnhanceWithAi(promos, todayHkt, fetchImpl = fetch) {
         ? {
             url: "https://openrouter.ai/api/v1/chat/completions",
             key: openRouterKey,
-            model: process.env.AI_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+            model: process.env.AI_MODEL || "openrouter/free",
           }
         : groqKey
           ? {
               url: "https://api.groq.com/openai/v1/chat/completions",
               key: groqKey,
-              model: process.env.AI_MODEL || "llama-3.3-70b-versatile",
+              model: process.env.AI_MODEL || "openai/gpt-oss-120b",
             }
           : deepSeekKey
             ? {
                 url: "https://api.deepseek.com/v1/chat/completions",
                 key: deepSeekKey,
-                model: process.env.AI_MODEL || "deepseek-chat",
+                model: process.env.AI_MODEL || "deepseek-flash",
               }
             : {
                 url: `${customBase.replace(/\/$/, "")}/chat/completions`,
