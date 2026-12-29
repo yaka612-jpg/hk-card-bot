@@ -5,6 +5,7 @@ import {
   fetchRawPromoCandidates,
   scanAndDistillPromos,
   formatSocialTrafficCopy,
+  OPENROUTER_FREE_MODELS,
 } from "./promoRadar.js";
 
 const CARDS_PATH = path.resolve(process.cwd(), "data/hk_cards.json");
@@ -73,7 +74,7 @@ function parseJsonArrayFromText(rawText) {
   return Array.isArray(parsed) ? parsed : [];
 }
 
-async function fetchOpenAiCompatPatches({ baseUrl, apiKey, model }, prompt) {
+async function fetchOpenAiCompatPatches({ baseUrl, apiKey, model, timeoutMs = 25000 }, prompt) {
   const res = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
     headers: {
@@ -88,14 +89,17 @@ async function fetchOpenAiCompatPatches({ baseUrl, apiKey, model }, prompt) {
         { role: "user", content: prompt },
       ],
     }),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) {
     throw new Error(`AI API (${model}) HTTP ${res.status}`);
   }
   const payload = await res.json();
   const content = payload?.choices?.[0]?.message?.content || "[]";
-  return parseJsonArrayFromText(content);
+  return {
+    modelUsed: payload?.model || model,
+    patches: parseJsonArrayFromText(content),
+  };
 }
 
 async function fetchGeminiPatches(apiKey, prompt) {
@@ -117,7 +121,10 @@ async function fetchGeminiPatches(apiKey, prompt) {
   }
   const payload = await res.json();
   const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-  return parseJsonArrayFromText(rawText);
+  return {
+    modelUsed: "gemini-2.5-flash",
+    patches: parseJsonArrayFromText(rawText),
+  };
 }
 
 async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
@@ -125,22 +132,35 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
 
   const prompt = buildPromoPrompt(cards, feedItems, todayHkt);
 
-  // 1. OpenRouter (accessible in HK, free router)
+  // 1. OpenRouter (accessible in HK, ordered fast free models with fallback)
   if (process.env.OPENROUTER_API_KEY?.trim()) {
-    const patches = await fetchOpenAiCompatPatches(
-      {
-        baseUrl: "https://openrouter.ai/api/v1",
-        apiKey: process.env.OPENROUTER_API_KEY.trim(),
-        model: process.env.AI_MODEL || "openrouter/free",
-      },
-      prompt
-    );
-    return { provider: "OpenRouter", patches };
+    const models = process.env.AI_MODEL?.trim()
+      ? [process.env.AI_MODEL.trim()]
+      : OPENROUTER_FREE_MODELS;
+    let lastErr = null;
+    for (const model of models) {
+      try {
+        const res = await fetchOpenAiCompatPatches(
+          {
+            baseUrl: "https://openrouter.ai/api/v1",
+            apiKey: process.env.OPENROUTER_API_KEY.trim(),
+            model,
+            timeoutMs: 25000,
+          },
+          prompt
+        );
+        return { provider: `OpenRouter (${res.modelUsed})`, patches: res.patches };
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[updatePromos] OpenRouter ${model} failed: ${err.message}`);
+      }
+    }
+    throw lastErr || new Error("All OpenRouter free models failed");
   }
 
   // 2. Groq (accessible in HK, free tier)
   if (process.env.GROQ_API_KEY?.trim()) {
-    const patches = await fetchOpenAiCompatPatches(
+    const res = await fetchOpenAiCompatPatches(
       {
         baseUrl: "https://api.groq.com/openai/v1",
         apiKey: process.env.GROQ_API_KEY.trim(),
@@ -148,12 +168,12 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
       },
       prompt
     );
-    return { provider: "Groq", patches };
+    return { provider: `Groq (${res.modelUsed})`, patches: res.patches };
   }
 
   // 3. DeepSeek (accessible in HK)
   if (process.env.DEEPSEEK_API_KEY?.trim()) {
-    const patches = await fetchOpenAiCompatPatches(
+    const res = await fetchOpenAiCompatPatches(
       {
         baseUrl: "https://api.deepseek.com/v1",
         apiKey: process.env.DEEPSEEK_API_KEY.trim(),
@@ -161,12 +181,12 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
       },
       prompt
     );
-    return { provider: "DeepSeek", patches };
+    return { provider: `DeepSeek (${res.modelUsed})`, patches: res.patches };
   }
 
   // 4. Generic OpenAI-compatible provider
   if (process.env.AI_API_KEY?.trim() && process.env.AI_BASE_URL?.trim()) {
-    const patches = await fetchOpenAiCompatPatches(
+    const res = await fetchOpenAiCompatPatches(
       {
         baseUrl: process.env.AI_BASE_URL.trim(),
         apiKey: process.env.AI_API_KEY.trim(),
@@ -174,13 +194,13 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
       },
       prompt
     );
-    return { provider: "OpenAI-compatible", patches };
+    return { provider: `OpenAI-compatible (${res.modelUsed})`, patches: res.patches };
   }
 
   // 5. Gemini API
   if (process.env.GEMINI_API_KEY?.trim()) {
-    const patches = await fetchGeminiPatches(process.env.GEMINI_API_KEY.trim(), prompt);
-    return { provider: "Gemini", patches };
+    const res = await fetchGeminiPatches(process.env.GEMINI_API_KEY.trim(), prompt);
+    return { provider: `Gemini (${res.modelUsed})`, patches: res.patches };
   }
 
   return { provider: null, patches: [] };
@@ -250,10 +270,20 @@ export async function runDailyUpdate() {
   let aiPatchesApplied = 0;
 
   try {
-    const { provider, patches } = await fetchAiPromoPatches(data.cards, feedItems, todayHkt);
+    const aiFeedItems =
+      distilledRes.promos.length > 0
+        ? distilledRes.promos.map((p) => ({
+            source: p.source,
+            title: p.headline,
+            summary: `${p.rewardSummary} | ${p.conditionSummary}${p.validUntil ? ` (valid_until: ${p.validUntil})` : ""}`,
+          }))
+        : feedItems.slice(0, 10);
+    const { provider, patches } = await fetchAiPromoPatches(data.cards, aiFeedItems, todayHkt);
     if (provider) {
       aiPatchesApplied = applyVerifiedPatches(data, patches, todayHkt);
-      console.log(`[updatePromos] AI (${provider}) promo patches applied: ${aiPatchesApplied}`);
+      console.log(
+        `[updatePromos] AI (${provider}) returned ${patches.length} patch(es), applied: ${aiPatchesApplied}`
+      );
     } else {
       console.log("[updatePromos] No AI API key set; deterministic promo distillation completed.");
     }

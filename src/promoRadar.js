@@ -3,6 +3,13 @@ import crypto from "node:crypto";
 export const DEFAULT_BOT_USERNAME = "hk_rebate_2026_bot";
 export const DEFAULT_PROMO_CHANNEL = "@hk_rebate_deals";
 
+export const OPENROUTER_FREE_MODELS = [
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "z-ai/glm-5.3:free",
+  "openrouter/free",
+];
+
 const WP_API_SOURCES = [
   {
     name: "FlyForMiles (小斯)",
@@ -813,49 +820,53 @@ async function tryEnhanceWithAi(promos, todayHkt, fetchImpl = fetch) {
   try {
     let rawContent = null;
     if (openRouterKey || groqKey || deepSeekKey || (customKey && customBase)) {
-      const cfg = openRouterKey
-        ? {
-            url: "https://openrouter.ai/api/v1/chat/completions",
-            key: openRouterKey,
-            model: process.env.AI_MODEL || "openrouter/free",
-          }
+      const candidateModels = openRouterKey
+        ? process.env.AI_MODEL?.trim()
+          ? [process.env.AI_MODEL.trim()]
+          : OPENROUTER_FREE_MODELS
         : groqKey
-          ? {
-              url: "https://api.groq.com/openai/v1/chat/completions",
-              key: groqKey,
-              model: process.env.AI_MODEL || "openai/gpt-oss-120b",
-            }
+          ? [process.env.AI_MODEL?.trim() || "openai/gpt-oss-120b"]
           : deepSeekKey
-            ? {
-                url: "https://api.deepseek.com/v1/chat/completions",
-                key: deepSeekKey,
-                model: process.env.AI_MODEL || "deepseek-flash",
-              }
-            : {
-                url: `${customBase.replace(/\/$/, "")}/chat/completions`,
-                key: customKey,
-                model: process.env.AI_MODEL || "gpt-4o-mini",
-              };
+            ? [process.env.AI_MODEL?.trim() || "deepseek-flash"]
+            : [process.env.AI_MODEL?.trim() || "gpt-4o-mini"];
 
-      const res = await fetchImpl(cfg.url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${cfg.key}`,
-        },
-        body: JSON.stringify({
-          model: cfg.model,
-          temperature: 0.2,
-          messages: [
-            { role: "system", content: "Return ONLY a valid JSON array." },
-            { role: "user", content: prompt },
-          ],
-        }),
-        signal: AbortSignal.timeout(25000),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        rawContent = json?.choices?.[0]?.message?.content || null;
+      const endpoint = openRouterKey
+        ? { url: "https://openrouter.ai/api/v1/chat/completions", key: openRouterKey }
+        : groqKey
+          ? { url: "https://api.groq.com/openai/v1/chat/completions", key: groqKey }
+          : deepSeekKey
+            ? { url: "https://api.deepseek.com/v1/chat/completions", key: deepSeekKey }
+            : { url: `${customBase.replace(/\/$/, "")}/chat/completions`, key: customKey };
+
+      for (const modelId of candidateModels) {
+        try {
+          const res = await fetchImpl(endpoint.url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${endpoint.key}`,
+            },
+            body: JSON.stringify({
+              model: modelId,
+              temperature: 0.2,
+              messages: [
+                { role: "system", content: "Return ONLY a valid JSON array." },
+                { role: "user", content: prompt },
+              ],
+            }),
+            signal: AbortSignal.timeout(20000),
+          });
+          if (res.ok) {
+            const json = await res.json();
+            const content = json?.choices?.[0]?.message?.content || null;
+            if (content) {
+              rawContent = content;
+              break;
+            }
+          }
+        } catch {
+          // Try next fallback model
+        }
       }
     } else if (geminiKey) {
       const res = await fetchImpl(
