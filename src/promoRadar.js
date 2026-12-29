@@ -980,14 +980,18 @@ export function formatAdminPromoPreview(promo) {
   ].join("\n");
 }
 
-export function formatChannelPromoPost(promo) {
+export function formatChannelPromoPost(promo, referralInfo = null) {
   const expText = promo.validUntil ? `至 ${promo.validUntil}` : "額滿即止／以銀行公佈為準";
+  const codeLine = referralInfo?.referralCode
+    ? `🔑 *申請推薦碼：*\`${referralInfo.referralCode}\`（單撳複製）`
+    : null;
   return [
     `🔥 *${promo.headline}*`,
     "",
     `💰 *著數：*${promo.rewardSummary}`,
     `📝 *重點：*${promo.conditionSummary}`,
     `🗓️ *期限：*${expText}`,
+    ...(codeLine ? [codeLine] : []),
     "",
     `💡 埋單唔想計錯數？撳下面掣 1 秒試算 *「${promo.sampleQuery}」* 邊張卡最抵 👇`,
   ].join("\n");
@@ -996,7 +1000,8 @@ export function formatChannelPromoPost(promo) {
 export function formatSocialTrafficCopy(
   promo,
   botUsername = DEFAULT_BOT_USERNAME,
-  channelId = DEFAULT_PROMO_CHANNEL
+  channelId = DEFAULT_PROMO_CHANNEL,
+  referralInfo = null
 ) {
   const deepLink = buildBotDeepLink(botUsername, `deal_${promo.id}`);
   const expSuffix = promo.validUntil ? `（至 ${promo.validUntil}）` : "";
@@ -1005,11 +1010,15 @@ export function formatSocialTrafficCopy(
   const channelUrl = cleanCh.startsWith("@")
     ? `https://t.me/${cleanCh.slice(1)}`
     : "";
+  const codeLine = referralInfo?.referralCode
+    ? `🔑 開卡推薦碼：${referralInfo.referralCode}`
+    : "";
 
   const threadsCopy = [
     cleanHook,
     `💰 著數：${promo.rewardSummary}`,
     `📝 留意：${promo.conditionSummary}${expSuffix}`,
+    ...(codeLine ? [codeLine] : []),
     `平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「${promo.sampleQuery}」1秒計晒即用最抵：`,
     `👉 ${deepLink}`,
     ...(channelUrl ? [`📢 每日精簡著數 Channel：${channelUrl}`] : []),
@@ -1021,6 +1030,7 @@ export function formatSocialTrafficCopy(
     `*${promo.headline}*`,
     `💰 著數：${promo.rewardSummary}`,
     `📝 重點：${promo.conditionSummary}${expSuffix}`,
+    ...(codeLine ? [codeLine] : []),
     `🧮 一撳入 Bot 即計你手頭邊張卡最抵：${deepLink}`,
     ...(channelUrl ? [`📢 每日最新著數 Channel：${channelUrl}`] : []),
   ]

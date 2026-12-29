@@ -85,6 +85,46 @@ function renderWalletPicker() {
   });
 }
 
+function renderCodeCopyButton(code, cardId = "") {
+  if (!code) return "";
+  return `<button type="button" class="ref-code-btn" data-copy-code="${escapeHtml(code)}" data-copy-card="${escapeHtml(cardId)}" title="撳一下複製推薦碼">
+    <span>推薦碼：<strong>${escapeHtml(code)}</strong></span>
+    <span class="copy-hint">複製</span>
+  </button>`;
+}
+
+function bindCopyCodeButtons(root = document) {
+  root.querySelectorAll("[data-copy-code]").forEach((btn) => {
+    if (btn.dataset.boundCopy) return;
+    btn.dataset.boundCopy = "1";
+    btn.addEventListener("click", async () => {
+      const code = btn.getAttribute("data-copy-code") || "";
+      const cardId = btn.getAttribute("data-copy-card") || "";
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        // Fallback for older mobile webviews
+        const ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      const hint = btn.querySelector(".copy-hint");
+      if (hint) {
+        hint.textContent = "已複製 ✓";
+        setTimeout(() => {
+          hint.textContent = "複製";
+        }, 2200);
+      }
+      if (cardId) {
+        fetch(`/api/refcopy?card=${encodeURIComponent(cardId)}`).catch(() => {});
+      }
+    });
+  });
+}
+
 function renderResultCard(item, rankIdx, badgePrefix = "RANK") {
   const pct = `${(item.netRate * 100).toFixed(2).replace(/\.00$/, "")}%`;
   const hkd = `HK$${item.netReward.toFixed(2).replace(/\.00$/, "")}`;
@@ -94,7 +134,11 @@ function renderResultCard(item, rankIdx, badgePrefix = "RANK") {
       ? `（呢單多賺 HK$${item.extraReward.toFixed(1)}）`
       : "";
   const actionLine = item.action ? `👉 ${item.action}` : item.note || "";
+  const offerLine = item.welcomeOffer
+    ? `<p class="plate-welcome">🎁 ${escapeHtml(item.welcomeOffer)}</p>`
+    : "";
   const payLine = item.paymentText ? `支援：${item.paymentText}` : item.annualFee || "";
+  const codeBadge = renderCodeCopyButton(item.referralCode, item.id);
 
   return `<article class="result-plate ${rankIdx === 0 ? "top-rank" : ""}">
     <div class="plate-top">
@@ -108,9 +152,13 @@ function renderResultCard(item, rankIdx, badgePrefix = "RANK") {
       </div>
     </div>
     <p class="plate-note">${escapeHtml(actionLine)} ${escapeHtml(extra)}</p>
+    ${offerLine}
     <div class="plate-footer">
       <span>${escapeHtml(payLine)}</span>
-      <a href="/go/${encodeURIComponent(item.id)}?u=web&amp;src=web_calc" target="_blank" rel="noopener" class="apply-link">迎新及申請詳情 →</a>
+      <div class="plate-cta-group">
+        ${codeBadge}
+        <a href="/go/${encodeURIComponent(item.id)}?u=web&amp;src=web_calc" target="_blank" rel="noopener" class="apply-link">迎新及申請詳情 →</a>
+      </div>
     </div>
   </article>`;
 }
@@ -170,6 +218,8 @@ async function runCalculation() {
       secItems.length > 0
         ? secItems.slice(0, 4).join("")
         : `<div class="result-plate"><p class="plate-note">左列免登記卡已經係呢個消費場景嘅最高回贈選擇。</p></div>`;
+    bindCopyCodeButtons(readyList);
+    bindCopyCodeButtons(boostedList);
   } catch (err) {
     if (metaTag) metaTag.textContent = `暫時無法連線試算 (${err.message})`;
   }
@@ -204,6 +254,7 @@ async function loadDealsAndCards() {
           .map((p) => {
             const exp = p.validUntil ? `至 ${p.validUntil}` : "限時推廣";
             const tgLink = `https://t.me/${encodeURIComponent(botUser)}?start=deal_${encodeURIComponent(p.id)}`;
+            const codeBtn = renderCodeCopyButton(p.referralCode, p.cardId || "");
             return `<article class="deal-plate">
               <div>
                 <div class="deal-meta-top">
@@ -213,6 +264,7 @@ async function loadDealsAndCards() {
                 <h3 class="deal-headline">${escapeHtml(p.headline)}</h3>
                 <p class="deal-reward">${escapeHtml(p.rewardSummary)}</p>
                 <p class="deal-condition">${escapeHtml(p.conditionSummary)}</p>
+                ${codeBtn ? `<div style="margin-bottom: 12px;">${codeBtn}</div>` : ""}
               </div>
               <div class="deal-actions">
                 <button type="button" class="btn-ghost deal-try-btn" data-try-query="${escapeHtml(p.sampleQuery)}">
@@ -226,6 +278,7 @@ async function loadDealsAndCards() {
           })
           .join("");
 
+        bindCopyCodeButtons(grid);
         grid.querySelectorAll("[data-try-query]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const q = btn.getAttribute("data-try-query");

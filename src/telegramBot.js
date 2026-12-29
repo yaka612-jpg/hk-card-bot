@@ -519,17 +519,22 @@ export class TelegramCardBot {
       return;
     }
 
-    // Admin commands: /scan, /radar, /pending, /setchannel, /initchannel, /channelkit, /setlink, /links, /stats
+    // Admin commands: /scan, /radar, /pending, /setchannel, /initchannel, /channelkit, /mgm, /setref, /setcode, /setlink, /delref, /links, /refs, /stats
     if (
       trimmed === "/scan" ||
       trimmed === "/radar" ||
       trimmed === "/pending" ||
       trimmed === "/initchannel" ||
       trimmed === "/channelkit" ||
+      trimmed === "/mgm" ||
       trimmed.startsWith("/setchannel") ||
       trimmed === "/stats" ||
       trimmed === "/links" ||
-      trimmed.startsWith("/setlink")
+      trimmed === "/refs" ||
+      trimmed.startsWith("/setlink") ||
+      trimmed.startsWith("/setcode") ||
+      trimmed.startsWith("/setref") ||
+      trimmed.startsWith("/delref")
     ) {
       if (!this.isAdmin(chatId)) {
         await this.callApi("sendMessage", {
@@ -539,6 +544,11 @@ export class TelegramCardBot {
         return;
       }
       this.rememberAdminIfUnset(chatId);
+
+      if (trimmed === "/mgm") {
+        await this.sendMgmBulkTemplate(chatId);
+        return;
+      }
 
       if (trimmed === "/channelkit") {
         await this.sendChannelLaunchKit(chatId);
@@ -633,10 +643,25 @@ export class TelegramCardBot {
       let reply = "";
       if (trimmed === "/stats") {
         reply = this.bot.clickStatsMessage();
-      } else if (trimmed === "/links") {
+      } else if (trimmed === "/links" || trimmed === "/refs") {
         reply = this.bot.listReferralLinksMessage();
+      } else if (trimmed.startsWith("/delref")) {
+        reply = this.bot.deleteReferralMessage(trimmed.replace(/^\/delref\s*/i, ""));
+      } else if (trimmed.startsWith("/setcode")) {
+        reply = this.bot.setReferralLinkMessage(
+          trimmed.replace(/^\/setcode\s*/i, ""),
+          "code"
+        );
+      } else if (trimmed.startsWith("/setref")) {
+        reply = this.bot.setReferralLinkMessage(
+          trimmed.replace(/^\/setref\s*/i, ""),
+          "auto"
+        );
       } else {
-        reply = this.bot.setReferralLinkMessage(trimmed.replace(/^\/setlink\s*/i, ""));
+        reply = this.bot.setReferralLinkMessage(
+          trimmed.replace(/^\/setlink\s*/i, ""),
+          "link"
+        );
       }
       await this.callApi("sendMessage", {
         chat_id: chatId,
@@ -786,6 +811,48 @@ export class TelegramCardBot {
     };
   }
 
+  getPromoReferralInfo(promo) {
+    if (!promo?.cardId) return null;
+    const card = this.catalogue.getCardById(promo.cardId);
+    if (!card) return null;
+    return this.bot.getEffectiveReferral(card);
+  }
+
+  async sendMgmBulkTemplate(chatId) {
+    const template = [
+      "/setref",
+      "Mox | code:填你嘅Mox碼 | 開戶迎新賺高達 $1,000",
+      "bank:安信 | code:填OmyCard碼 | EarnMORE/WeWa 推薦額外回贈",
+      "bank:AEON | code:填AEON碼 | App 填推薦碼享額外迎新",
+      "bank:sim | code:填sim碼 | 申請填碼享推薦獎賞",
+      "bank:滙豐 | https://填Reward+推薦連結 | 滙豐推薦親友額外獎賞錢",
+      "bank:渣打 | https://填渣打推薦連結 | 渣打推薦親友額外回贈",
+      "bank:Citi | https://填Citi推薦連結 | Citi 推薦親友迎新獎賞",
+      "bank:DBS | https://填Card+推薦連結 | DBS 推薦親友迎新",
+      "bank:美國運通 | https://填Amex推薦連結 | Amex 推薦額外里數/回贈",
+      "bank:信銀國際 | code:填inMotion碼 | Motion 卡推薦迎新",
+    ].join("\n");
+
+    const html = [
+      "🔑 <b>全港銀行 MGM 推薦碼／連結一鍵批量匯入範本</b>",
+      "",
+      "1️⃣ 單撳下面灰底文字即可複製成段範本",
+      "2️⃣ 刪走你暫時未填嗰幾行，換入你自己嘅真 Code 或推薦 Link",
+      "3️⃣ 直接貼返入呢個對話 Send 俾我，一次過自動套用晒全線銀行卡種！",
+      "",
+      `<code>${escapeHtml(template)}</code>`,
+      "",
+      "💡 亦可以隨時單獨加一張卡：<code>/setcode Mox 你嘅Code</code> 或 <code>/setlink Red https://...</code>，打 <code>/refs</code> 睇目前已生效清單。",
+    ].join("\n");
+
+    await this.callApi("sendMessage", {
+      chat_id: chatId,
+      text: html,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    });
+  }
+
   buildChannelPostKeyboard(promo) {
     const rows = [
       [
@@ -802,10 +869,15 @@ export class TelegramCardBot {
         const shortName = card.name.zh.replace(/信用卡$|卡$/, "").trim();
         const hasPublicBase = Boolean((process.env.PUBLIC_BASE_URL || "").trim());
         const eff = this.bot.getEffectiveReferral(card);
-        const hasRealRef =
-          eff.url && !eff.url.includes("example.com/apply/");
 
-        if (hasPublicBase && hasRealRef) {
+        if (eff.referralCode) {
+          rows.push([
+            {
+              text: `🔑 拎 ${shortName} 推薦碼＋迎新申請`,
+              url: buildBotDeepLink(this.botUsername, `apply_${card.id}`),
+            },
+          ]);
+        } else if (hasPublicBase && eff.url) {
           rows.push([
             {
               text: `🎁 立即申請 ${shortName}（賺迎新）`,
@@ -845,10 +917,12 @@ export class TelegramCardBot {
   }
 
   async sendSocialCopyMessage(chatId, promo) {
+    const refInfo = this.getPromoReferralInfo(promo);
     const { threadsCopy, whatsappCopy } = formatSocialTrafficCopy(
       promo,
       this.botUsername,
-      this.getPromoChannelId()
+      this.getPromoChannelId(),
+      refInfo
     );
     const html = [
       "📱 <b>即貼吸流短文案</b>（撳一下灰底文字即自動複製全文！）",
@@ -896,12 +970,13 @@ export class TelegramCardBot {
     let channelPosted = false;
     let channelError = null;
     const channelId = this.getPromoChannelId();
+    const refInfo = this.getPromoReferralInfo(promo);
 
     if (channelId) {
       try {
         const sent = await this.callApi("sendMessage", {
           chat_id: channelId,
-          text: toTelegramHtml(formatChannelPromoPost(promo)),
+          text: toTelegramHtml(formatChannelPromoPost(promo, refInfo)),
           parse_mode: "HTML",
           disable_web_page_preview: true,
           reply_markup: this.buildChannelPostKeyboard(promo),

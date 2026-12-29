@@ -599,6 +599,89 @@ test("Web Portal serves Matte-Titanium HTML, /api/promos, /api/cards, /api/calcu
   }
 });
 
+test("all 73 cards use real official HK bank URLs, and MGM referral codes + bank-wide bulk import work across Bot, Channel & Web", async () => {
+  const http = await import("node:http");
+  const { createWebPortalHandler } = await import("../src/webPortal.js");
+  const { formatChannelPromoPost } = await import("../src/promoRadar.js");
+  const { bot, db, catalogue } = createTestBot();
+
+  // 1. Zero example.com dead URLs remain
+  for (const c of catalogue.getAllCards()) {
+    assert.ok(
+      c.referral_url && !c.referral_url.includes("example.com"),
+      `Card ${c.id} should have a real official bank URL`
+    );
+  }
+
+  // 2. Code-only MGM override (/setcode) preserves official bank URL & adds 1-tap code
+  const codeReply = bot.setReferralLinkMessage(
+    "Mox MOX8888 | 開戶簽賬賺高達 $1,000",
+    "code"
+  );
+  assert.match(codeReply, /Mox Credit/);
+  assert.match(codeReply, /MOX8888/);
+
+  const moxCard = catalogue.getCardById("mox_credit");
+  const moxRef = bot.getEffectiveReferral(moxCard);
+  assert.equal(moxRef.referralCode, "MOX8888");
+  assert.match(moxRef.url, /^https:\/\/mox\.com\//);
+  const moxDetail = bot.cardApplyDetailMessage(moxCard);
+  assert.match(moxDetail.text, /`MOX8888`/);
+
+  // 3. Multi-line bank-wide bulk import (/setref) updates all AEON & PrimeCredit cards in 1 shot
+  const bulkInput = [
+    "bank:AEON | code:AEON777 | App 填推薦碼享額外迎新",
+    "bank:安信 | code:OMY999 | https://my-mgm.hk/omy | EarnMORE/WeWa 推薦獎賞",
+  ].join("\n");
+  const bulkReply = bot.setReferralLinkMessage(bulkInput, "auto");
+  assert.match(bulkReply, /AEON\*（共 3 張卡）/);
+  assert.match(bulkReply, /安信\*（共 3 張卡）/);
+
+  assert.equal(bot.getEffectiveReferral(catalogue.getCardById("aeon_wakuwaku")).referralCode, "AEON777");
+  assert.equal(bot.getEffectiveReferral(catalogue.getCardById("aeon_purple")).referralCode, "AEON777");
+  assert.equal(bot.getEffectiveReferral(catalogue.getCardById("earnmore")).referralCode, "OMY999");
+  assert.equal(bot.getEffectiveReferral(catalogue.getCardById("wewa_vs")).url, "https://my-mgm.hk/omy");
+
+  // 4. Channel post embeds referralCode when present
+  const chPost = formatChannelPromoPost(
+    {
+      id: "p_test",
+      headline: "【AEON WAKUWAKU】日本簽賬高達 6% 回贈",
+      rewardSummary: "網購 6% 現金回贈",
+      conditionSummary: "免登記",
+      validUntil: "2027-03-31",
+      sampleQuery: "網購 $1500",
+    },
+    bot.getEffectiveReferral(catalogue.getCardById("aeon_wakuwaku"))
+  );
+  assert.match(chPost, /`AEON777`/);
+
+  // 5. Web Portal /api/calculate exposes referralCode & /api/refcopy logs click stats
+  const webPortal = createWebPortalHandler({ db, catalogue, botHandler: bot });
+  const srv = http.createServer(async (req, res) => {
+    const reqUrl = new URL(req.url || "/", "http://localhost");
+    if (await webPortal(req, res, reqUrl)) return;
+    res.writeHead(404).end();
+  });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+
+  try {
+    const calc = await (
+      await fetch(`${base}/api/calculate?q=${encodeURIComponent("網購 $1500")}&cards=aeon_wakuwaku`)
+    ).json();
+    assert.equal(calc.ready[0].referralCode, "AEON777");
+
+    await fetch(`${base}/api/refcopy?card=mox_credit`);
+    const stats = db.getClickStats();
+    assert.equal(stats.totalClicks, 1);
+  } finally {
+    srv.close();
+    db.close();
+  }
+});
+
+
 
 
 

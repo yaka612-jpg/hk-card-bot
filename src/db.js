@@ -62,7 +62,8 @@ export class BotDatabase {
 
       CREATE TABLE IF NOT EXISTS referral_links (
         card_id TEXT PRIMARY KEY,
-        url TEXT NOT NULL,
+        url TEXT NOT NULL DEFAULT '',
+        referral_code TEXT,
         welcome_offer TEXT,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
@@ -111,6 +112,11 @@ export class BotDatabase {
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    const refCols = this.db.prepare(`PRAGMA table_info(referral_links)`).all();
+    if (!refCols.some((c) => c.name === "referral_code")) {
+      this.db.exec(`ALTER TABLE referral_links ADD COLUMN referral_code TEXT;`);
+    }
   }
 
   ensureUser(userId) {
@@ -299,31 +305,46 @@ export class BotDatabase {
     return stmt.all(userId, limit);
   }
 
-  setReferralLink(cardId, url, welcomeOffer = null) {
+  setReferralLink(cardId, url = "", welcomeOffer = null, referralCode = null) {
+    const cleanUrl = String(url || "").trim();
+    const cleanCode = referralCode ? String(referralCode).trim() : null;
+    const cleanOffer = welcomeOffer ? String(welcomeOffer).trim() : null;
     this.db
       .prepare(`
-        INSERT INTO referral_links (card_id, url, welcome_offer, updated_at)
-        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+        INSERT INTO referral_links (card_id, url, referral_code, welcome_offer, updated_at)
+        VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
         ON CONFLICT(card_id)
         DO UPDATE SET
-          url = excluded.url,
+          url = CASE WHEN excluded.url != '' THEN excluded.url ELSE referral_links.url END,
+          referral_code = COALESCE(excluded.referral_code, referral_links.referral_code),
           welcome_offer = COALESCE(excluded.welcome_offer, referral_links.welcome_offer),
           updated_at = CURRENT_TIMESTAMP
       `)
-      .run(cardId, url, welcomeOffer);
+      .run(cardId, cleanUrl, cleanCode, cleanOffer);
+  }
+
+  deleteReferralLink(cardId) {
+    const res = this.db
+      .prepare(`DELETE FROM referral_links WHERE card_id = ?`)
+      .run(cardId);
+    return res.changes > 0;
   }
 
   getReferralLink(cardId) {
     return (
       this.db
-        .prepare(`SELECT card_id, url, welcome_offer, updated_at FROM referral_links WHERE card_id = ?`)
+        .prepare(
+          `SELECT card_id, url, referral_code, welcome_offer, updated_at FROM referral_links WHERE card_id = ?`
+        )
         .get(cardId) || null
     );
   }
 
   getAllReferralLinks() {
     return this.db
-      .prepare(`SELECT card_id, url, welcome_offer, updated_at FROM referral_links ORDER BY updated_at DESC`)
+      .prepare(
+        `SELECT card_id, url, referral_code, welcome_offer, updated_at FROM referral_links ORDER BY updated_at DESC`
+      )
       .all();
   }
 

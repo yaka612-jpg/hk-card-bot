@@ -27,11 +27,12 @@ const MIME_TYPES = {
   ".ico": "image/x-icon",
 };
 
-function serializeRankedItem(r) {
+function serializeRankedItem(r, botHandler) {
   const payText =
     r.usablePaymentMethods && r.usablePaymentMethods.length <= 4
       ? formatPaymentMethods(r.usablePaymentMethods)
       : "";
+  const ref = botHandler ? botHandler.getEffectiveReferral(r.card) : {};
   return {
     id: r.card.id,
     nameZh: r.card.name.zh,
@@ -44,6 +45,8 @@ function serializeRankedItem(r) {
     action: r.action || "",
     extraReward: typeof r.extraReward === "number" ? r.extraReward : null,
     paymentText: payText,
+    referralCode: ref.referralCode || null,
+    welcomeOffer: ref.welcomeOffer || null,
   };
 }
 
@@ -62,9 +65,36 @@ export function createWebPortalHandler({
 
     const pathname = reqUrl.pathname;
 
+    // 0. Referral code copy tracking endpoint (/api/refcopy?card=...)
+    if (pathname === "/api/refcopy") {
+      const cardId = (reqUrl.searchParams.get("card") || "").trim();
+      const card = catalogue.getCardById(cardId);
+      if (card) {
+        db.logReferralClick({
+          userId: "web_visitor",
+          cardId: card.id,
+          source: "web_code_copy",
+        });
+      }
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      res.end(JSON.stringify({ ok: true }));
+      return true;
+    }
+
     // 1. Live published promos API
     if (pathname === "/api/promos") {
-      const promos = db.getPublishedPromos(getTodayHkt(), 8);
+      const promos = db.getPublishedPromos(getTodayHkt(), 8).map((p) => {
+        const card = p.cardId ? catalogue.getCardById(p.cardId) : null;
+        const ref = card && botHandler ? botHandler.getEffectiveReferral(card) : null;
+        return {
+          ...p,
+          referralCode: ref?.referralCode || null,
+          welcomeOffer: ref?.welcomeOffer || null,
+        };
+      });
       res.writeHead(200, {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "public, max-age=60",
@@ -159,12 +189,12 @@ export function createWebPortalHandler({
           ready: ready
             .filter((r) => r.paymentCompatible)
             .slice(0, 4)
-            .map(serializeRankedItem),
+            .map((r) => serializeRankedItem(r, botHandler)),
           boosted: boosted
             .filter((r) => r.paymentCompatible)
             .slice(0, 3)
-            .map(serializeRankedItem),
-          upgrades: upgrades.map(serializeRankedItem),
+            .map((r) => serializeRankedItem(r, botHandler)),
+          upgrades: upgrades.map((r) => serializeRankedItem(r, botHandler)),
         })
       );
       return true;

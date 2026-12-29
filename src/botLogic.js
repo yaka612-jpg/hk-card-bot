@@ -504,10 +504,13 @@ export class CardBotHandler {
 
   getEffectiveReferral(card) {
     const override = this.db.getReferralLink(card.id);
+    const customUrl = override?.url?.trim() || "";
+    const customCode = override?.referral_code?.trim() || "";
     return {
-      url: override?.url || card.referral_url || "",
-      welcomeOffer: override?.welcome_offer || card.welcome_offer || null,
-      isCustom: Boolean(override?.url),
+      url: customUrl || card.referral_url || "",
+      referralCode: customCode || card.referral_code || null,
+      welcomeOffer: override?.welcome_offer?.trim() || card.welcome_offer || null,
+      isCustom: Boolean(customUrl || customCode),
     };
   }
 
@@ -637,13 +640,16 @@ export class CardBotHandler {
         for (const u of upgrades) {
           recommendedCards.push(u.card);
           const ref = this.getEffectiveReferral(u.card);
+          const codeLine = ref.referralCode
+            ? `\n  🔑 推薦碼（單撳複製）：\`${ref.referralCode}\``
+            : "";
           const offerLine = ref.welcomeOffer ? `\n  🎁 ${ref.welcomeOffer}` : "";
           const urlLine = omitInlineUrls
             ? ""
             : `\n  🔗 ${this.getTrackedUrl(u.card, userId, "spend_upgrade")}`;
           lines.push(
             "",
-            `• *${u.card.name.zh}* — *${pct(u.netRate)}*（呢單多賺 *${hkd(u.extraReward)}*）\n  ${shortNote(u.note, 58)}${offerLine}${urlLine}`
+            `• *${u.card.name.zh}* — *${pct(u.netRate)}*（呢單多賺 *${hkd(u.extraReward)}*）\n  ${shortNote(u.note, 58)}${codeLine}${offerLine}${urlLine}`
           );
         }
       }
@@ -668,8 +674,13 @@ export class CardBotHandler {
     const pay = r.paymentCompatible ? shortPayText(r.usablePaymentMethods) : "";
     const payLine = pay ? `\n   💳 ${pay}` : "";
     const warnLine = r.warnings.length > 0 ? `\n   ⚠️ ${r.warnings.join("；")}` : "";
+    const effRef = includeReferral ? this.getEffectiveReferral(r.card) : null;
+    const codeLine =
+      includeReferral && effRef?.referralCode
+        ? `\n   🔑 推薦碼（單撳複製）：\`${effRef.referralCode}\``
+        : "";
     const refLine = includeReferral
-      ? `\n   🔗 ${this.getTrackedUrl(r.card, userId, source)}`
+      ? `${codeLine}\n   🔗 ${this.getTrackedUrl(r.card, userId, source)}`
       : "";
     if (!r.paymentCompatible) {
       return `⛔ *${r.card.name.zh}*${statusBadge}\n   ${r.note}${warnLine}${refLine}`;
@@ -715,6 +726,9 @@ export class CardBotHandler {
       const c = item.recommended.card;
       recommendedCards.push(c);
       const ref = this.getEffectiveReferral(c);
+      const codeLine = ref.referralCode
+        ? `   🔑 推薦碼（單撳即複製）：\`${ref.referralCode}\``
+        : null;
       const offerLine = ref.welcomeOffer ? `   🎁 迎新：${ref.welcomeOffer}` : null;
       const urlLine = omitInlineUrls
         ? null
@@ -725,6 +739,7 @@ export class CardBotHandler {
         `${idx + 1}. *【${item.scenarioLabel}】${c.name.zh}*`,
         `   現有：${item.currentBestCardName} (${pct(item.currentBestRate)}) → 可升至 *${pct(item.recommended.netRate)}*`,
         `   ${shortNote(c.highlights, 65)}（${c.annual_fee}）`,
+        ...(codeLine ? [codeLine] : []),
         ...(offerLine ? [offerLine] : []),
         ...(urlLine ? [urlLine] : [])
       );
@@ -733,7 +748,7 @@ export class CardBotHandler {
     lines.push(
       "",
       omitInlineUrls
-        ? "👇 直接撳下面按鈕即刻申請／睇迎新詳情！"
+        ? "👇 直接撳下面按鈕即刻複製推薦碼／前往申請！"
         : "💬 申請咗新卡後，撳「➕ 加／減卡」更新銀包！"
     );
 
@@ -750,68 +765,244 @@ export class CardBotHandler {
       "",
       `• *賣點：*${card.highlights}`,
       `• *年費：*${card.annual_fee}`,
+      ...(ref.referralCode
+        ? [
+            `• *🔑 專屬推薦碼（單撳灰底字即複製）：*\`${ref.referralCode}\``,
+            "  *(記得先複製推薦碼，開戶／填表時貼上即可賺推薦迎新！)*",
+          ]
+        : []),
       ...(ref.welcomeOffer ? [`• *迎新／獎賞：*${ref.welcomeOffer}`] : []),
       "",
       "👇 撳下面按鈕前往申請頁面：",
     ];
-    return { text: lines.join("\n"), url: ref.url };
+    return { text: lines.join("\n"), url: ref.url, referralCode: ref.referralCode };
   }
 
-  setReferralLinkMessage(rawArgs) {
+  _resolveTargetCards(rawTarget) {
+    const t = String(rawTarget || "").trim();
+    if (!t) return [];
+    const bankPrefix = t.match(/^(?:bank|銀行)\s*[:：]\s*(.+)$/i);
+    if (bankPrefix) {
+      return this.catalogue.getCardsByBank(bankPrefix[1].trim());
+    }
+    const matches = this.catalogue.searchCards(t);
+    return matches.length > 0 ? [matches[0]] : [];
+  }
+
+  _parseSingleReferralLine(line, defaultMode = "auto") {
+    const raw = String(line || "").trim();
+    if (!raw || raw.startsWith("#")) return null;
+
+    // Pipe-delimited format: Target | [code:XXX or https://... or offer] | ...
+    if (raw.includes("|") || raw.includes("｜")) {
+      const segments = raw
+        .split(/[|｜]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (segments.length === 0) return null;
+
+      let first = segments[0];
+      let url = "";
+      let referralCode = null;
+      const offerParts = [];
+
+      // Check if first segment also contains inline URL or inline code ("Red https://..." or "Mox MOX888")
+      const inlineUrl = first.match(/(https?:\/\/\S+)/i);
+      if (inlineUrl) {
+        url = inlineUrl[1];
+        first = first.slice(0, inlineUrl.index).trim();
+      } else if (defaultMode === "code") {
+        const tokMatch = first.match(/^(.+?)\s+([A-Za-z0-9_-]{3,28})$/);
+        if (tokMatch) {
+          first = tokMatch[1].trim();
+          referralCode = tokMatch[2].trim();
+        }
+      }
+
+      for (const seg of segments.slice(1)) {
+        if (/^https?:\/\/\S+$/i.test(seg)) {
+          url = seg;
+        } else if (/^(?:code|推薦碼|邀請碼)\s*[:：]\s*(.+)$/i.test(seg)) {
+          referralCode = seg.replace(/^(?:code|推薦碼|邀請碼)\s*[:：]\s*/i, "").trim();
+        } else if (!referralCode && /^[A-Z0-9_-]{4,20}$/.test(seg)) {
+          referralCode = seg;
+        } else {
+          offerParts.push(seg);
+        }
+      }
+
+      return {
+        targetQuery: first,
+        url,
+        referralCode,
+        welcomeOffer: offerParts.join(" · ") || null,
+      };
+    }
+
+    // Space-delimited URL format: "/setlink Red https://..."
+    const urlMatch = raw.match(/(https?:\/\/\S+)/i);
+    if (urlMatch) {
+      const url = urlMatch[1];
+      const before = raw.slice(0, urlMatch.index).trim();
+      const after = raw
+        .slice(urlMatch.index + url.length)
+        .replace(/^[|｜\-–—]\s*/, "")
+        .trim();
+      return {
+        targetQuery: before,
+        url,
+        referralCode: null,
+        welcomeOffer: after || null,
+      };
+    }
+
+    // Space-delimited Code format: "/setcode Mox MOX8888"
+    const codeMatch = raw.match(/^(.+?)\s+([A-Za-z0-9_-]{3,28})(?:\s+(.+))?$/);
+    if (codeMatch) {
+      return {
+        targetQuery: codeMatch[1].trim(),
+        url: "",
+        referralCode: codeMatch[2].trim(),
+        welcomeOffer: codeMatch[3]?.trim() || null,
+      };
+    }
+
+    return null;
+  }
+
+  setReferralLinkMessage(rawArgs, defaultMode = "auto") {
     const cleaned = String(rawArgs || "").trim();
-    const urlMatch = cleaned.match(/(https?:\/\/\S+)/i);
-    if (!urlMatch) {
+    if (!cleaned) {
       return [
-        "🔗 *設定推薦連結格式：*",
-        "`/setlink 卡名 連結`",
-        "或連埋迎新賣點：",
-        "`/setlink Red https://your-link.com | 經連結申請迎新賺高達 $800`",
+        "🔑 *設定信用卡 MGM 推薦碼／推薦連結（支援單張、全間銀行或多行批量貼上）*",
+        "",
+        "1️⃣ *設定推薦碼（如 Mox / AEON / 安信 / sim）：*",
+        "`/setcode Mox MOX8888 | 開戶簽賬賺高達 $1,000`",
+        "",
+        "2️⃣ *設定推薦連結（如 Amex / Citi / 渣打 / 滙豐）：*",
+        "`/setlink Red https://你嘅連結 | 迎新賺高達 $800`",
+        "",
+        "3️⃣ *一次過套用全間銀行所有卡（加 `bank:`）：*",
+        "`/setref bank:AEON | code:AEON123 | App 填推薦碼額外迎新`",
+        "`/setref bank:滙豐 | https://你嘅連結 | Reward+ 推薦親友獎賞`",
+        "",
+        "4️⃣ *多行批量匯入（直接貼多行一次過搞掂）：*",
+        "`/setref`",
+        "`Mox | code:MOX888 | 開戶迎新獎賞`",
+        "`bank:安信 | code:OMY123 | EarnMORE/WeWa 推薦獎賞`",
+        "`bank:渣打 | https://... | 渣打 MGM 推薦迎新`",
       ].join("\n");
     }
 
-    const url = urlMatch[1];
-    const beforeUrl = cleaned.slice(0, urlMatch.index).trim();
-    const afterUrl = cleaned.slice(urlMatch.index + url.length).trim();
-    const welcomeOffer = afterUrl.replace(/^[|｜\-–—]\s*/, "").trim() || null;
+    const rawLines = cleaned
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith("#"));
 
-    if (!beforeUrl) {
-      return "請喺連結前面寫明卡名，例如：`/setlink Red https://...`";
+    const updatedSummaries = [];
+    const failedLines = [];
+
+    for (const line of rawLines) {
+      const parsed = this._parseSingleReferralLine(line, defaultMode);
+      if (!parsed || !parsed.targetQuery || (!parsed.url && !parsed.referralCode)) {
+        failedLines.push(line);
+        continue;
+      }
+
+      const cards = this._resolveTargetCards(parsed.targetQuery);
+      if (cards.length === 0) {
+        failedLines.push(`${parsed.targetQuery}（搵唔到對應卡或銀行）`);
+        continue;
+      }
+
+      for (const card of cards) {
+        this.db.setReferralLink(
+          card.id,
+          parsed.url,
+          parsed.welcomeOffer,
+          parsed.referralCode
+        );
+      }
+
+      const label =
+        cards.length > 1
+          ? `*${cards[0].bank.zh}*（共 ${cards.length} 張卡）`
+          : `*${cards[0].name.zh}*`;
+      const parts = [
+        parsed.referralCode ? `🔑 \`${parsed.referralCode}\`` : "",
+        parsed.url ? `🔗 ${parsed.url}` : "",
+        parsed.welcomeOffer ? `🎁 ${parsed.welcomeOffer}` : "",
+      ].filter(Boolean);
+      updatedSummaries.push({
+        singleCardName: cards.length === 1 ? cards[0].name.zh : null,
+        line: `• ${label} → ${parts.join("｜")}`,
+      });
     }
 
-    const matches = this.catalogue.searchCards(beforeUrl);
-    if (matches.length === 0) {
-      return `搵唔到同「${beforeUrl}」對應嘅卡 😅，試下寫準少少（例如 \`Red\`、\`Smart\`、\`EarnMORE\`）。`;
+    if (updatedSummaries.length === 0) {
+      return [
+        "未能解析你輸入嘅推薦碼或連結 😅",
+        "範例：",
+        "• `/setcode Mox MOX8888 | 開戶賺 $1,000`",
+        "• `/setlink Red https://your-link.com | 經連結申請迎新賺高達 $800`",
+        "• `/setref bank:AEON | code:AEON123 | 填推薦碼額外迎新`",
+      ].join("\n");
     }
-    const card = matches[0];
-    this.db.setReferralLink(card.id, url, welcomeOffer);
 
-    return [
-      `✅ 已更新 *${card.name.zh}* 嘅推薦連結！`,
-      `🔗 ${url}`,
-      ...(welcomeOffer ? [`🎁 迎新賣點：${welcomeOffer}`] : []),
+    const header =
+      updatedSummaries.length === 1 && updatedSummaries[0].singleCardName
+        ? `✅ 已更新 *${updatedSummaries[0].singleCardName}* 嘅推薦連結／推薦碼！`
+        : `✅ *已成功更新 MGM 推薦設定（${updatedSummaries.length} 項）：*`;
+
+    const out = [header, "", ...updatedSummaries.map((u) => u.line)];
+    if (failedLines.length > 0) {
+      out.push("", `⚠️ 未能識別：${failedLines.join("；")}`);
+    }
+    out.push(
       "",
-      "之後所有推介同申請按鈕都會自動用你條連結並記錄點擊次數！",
-    ].join("\n");
+      "之後喺 Telegram Bot、Channel 及公開網頁版都會自動顯示你嘅推薦碼／連結並追蹤點擊！"
+    );
+    return out.join("\n");
+  }
+
+  deleteReferralMessage(rawArgs) {
+    const target = String(rawArgs || "").trim();
+    if (!target) {
+      return "請指定要清除自訂推薦設定嘅卡名或銀行，例如：`/delref Red` 或 `/delref bank:AEON`";
+    }
+    const cards = this._resolveTargetCards(target);
+    if (cards.length === 0) {
+      return `搵唔到同「${target}」對應嘅卡或銀行。`;
+    }
+    let removed = 0;
+    for (const c of cards) {
+      if (this.db.deleteReferralLink(c.id)) removed += 1;
+    }
+    return `🗑️ 已清除 ${cards.length > 1 ? `${cards[0].bank.zh}（${removed} 張卡）` : `*${cards[0].name.zh}*`} 嘅自訂推薦碼／連結（已回復為銀行官方申請頁）。`;
   }
 
   listReferralLinksMessage() {
     const rows = this.db.getAllReferralLinks();
     if (rows.length === 0) {
       return [
-        "🔗 *已設定嘅自訂推薦連結（0 條）*",
+        "🔑 *已設定嘅自訂 MGM 推薦碼／連結（0 條）*",
         "",
-        "目前全部卡仲係用預設佔位連結。",
-        "用以下指令即刻換成你嘅推薦連結：",
-        "`/setlink Red https://你嘅連結 | 迎新賣點`",
+        "目前全部 73 張卡已自動指向各銀行香港官方申請頁（零死 link）。",
+        "隨時用以下指令換入你自己嘅 MGM 推薦碼或連結：",
+        "• `/setcode Mox 你嘅Code | 開戶迎新獎賞`",
+        "• `/setlink Red https://你嘅連結 | 迎新賺高達 $800`",
+        "• `/setref bank:AEON | code:你嘅Code | 全線 AEON 卡適用`",
       ].join("\n");
     }
 
-    const lines = [`🔗 *已設定嘅自訂推薦連結（${rows.length} 條）*`, ""];
+    const lines = [`🔑 *已設定嘅自訂 MGM 推薦碼／連結（${rows.length} 張卡）*`, ""];
     rows.forEach((r, idx) => {
       const card = this.catalogue.getCardById(r.card_id);
       const name = card ? card.name.zh : r.card_id;
+      const code = r.referral_code ? `\n   🔑 推薦碼：\`${r.referral_code}\`` : "";
+      const url = r.url ? `\n   🔗 ${r.url}` : "";
       const offer = r.welcome_offer ? `\n   🎁 ${r.welcome_offer}` : "";
-      lines.push(`${idx + 1}. *${name}*\n   ${r.url}${offer}`);
+      lines.push(`${idx + 1}. *${name}*${code}${url}${offer}`);
     });
     return lines.join("\n");
   }

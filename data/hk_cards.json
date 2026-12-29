@@ -85,7 +85,7 @@
         }
       ],
       "highlights": "網購 4%（首 $10,000/月）；壽司郎、譚仔、Sephora 等指定商戶 8%（首 $1,250/月）；永久免年費",
-      "referral_url": "https://example.com/apply/hsbc_red",
+      "referral_url": "https://www.hsbc.com.hk/zh-hk/credit-cards/products/red/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -179,7 +179,7 @@
         }
       ],
       "highlights": "配合「最紅自主獎賞」全投自選類別高達 3.6%，其餘四大類別 1.6%，可換里數低至 $2.78/里",
-      "referral_url": "https://example.com/apply/hsbc_vs",
+      "referral_url": "https://www.hsbc.com.hk/zh-hk/credit-cards/products/visa-signature/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -259,7 +259,7 @@
         }
       ],
       "highlights": "儲里數神卡，指定商戶 $2/里、基本 $5/里，每年送 6 次免費機場貴賓室",
-      "referral_url": "https://example.com/apply/hsbc_everymile",
+      "referral_url": "https://www.hsbc.com.hk/zh-hk/credit-cards/products/everymile/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -326,7 +326,7 @@
         }
       ],
       "highlights": "北上及澳門消費神卡，免外幣手續費兼享高達 4.4% 回贈",
-      "referral_url": "https://example.com/apply/hsbc_pulse",
+      "referral_url": "https://www.hsbc.com.hk/zh-hk/credit-cards/products/unionpay-dual-currency-diamond/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -420,7 +420,7 @@
         }
       ],
       "highlights": "門檻較低嘅滙豐基本卡，可配合最紅自主獎賞自選類別享 2.4%",
-      "referral_url": "https://example.com/apply/hsbc_platinum",
+      "referral_url": "https://www.hsbc.com.hk/zh-hk/credit-cards/products/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -475,7 +475,7 @@
         }
       ],
       "highlights": "網購 5%、海外 4%，每月門檻降至 $3,000、上限高達 $10,870，永久免年費",
-      "referral_url": "https://example.com/apply/hangseng_mmpower",
+      "referral_url": "https://www.hangseng.com/zh-hk/personal/cards/products/mmpower-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -543,7 +543,7 @@
         }
       ],
       "highlights": "去日本、韓國、泰國旅行必備！指定國家外幣高達 7% 回贈，本地食飯亦有 5%",
-      "referral_url": "https://example.com/apply/hangseng_travel_plus",
+      "referral_url": "https://www.hangseng.com/zh-hk/personal/cards/products/travel-plus-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -611,7 +611,7 @@
         }
       ],
       "highlights": "常去惠康、萬寧、7-11、IKEA、美心必備，每月指定日子有 92 折優惠",
-      "referral_url": "https://example.com/apply/hangseng_enjoy",
+      "referral_url": "https://www.hangseng.com/zh-hk/personal/cards/products/enjoy-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -685,7 +685,7 @@
         }
       ],
       "highlights": "百佳、759、Donki、HKTVmall、麥當勞等日常商戶 5% 回贈，兼永久免外幣手續費",
-      "referral_url": "https://example.com/apply/sc_smart",
+      "referral_url": "https://www.sc.com/hk/zh/credit-cards/smart/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -739,7 +739,7 @@
         }
       ],
       "highlights": "本地 1.5%、外幣 2% 無上限無門檻，大額簽賬／懶人必備百搭卡",
-      "referral_url": "https://example.com/apply/sc_simply_cash",
+      "referral_url": "https://www.sc.com/hk/zh/credit-cards/simply-cash/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -809,7 +809,7 @@
         }
       ],
       "highlights": "入門儲 Asia Miles 主力卡！食飯/網購/海外 $4/里，買國泰機票 $2/里，自動入賬免手續費",
-      "referral_url": "https://example.com/apply/sc_cathay",
+      "referral_url": "https://www.sc.com/hk/zh/credit-cards/cathay/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -878,7 +878,7 @@
         }
       ],
       "highlights": "優先理財專屬藍卡！食飯/網購/海外 $4/里，每年送 4 次國泰商務貴賓室及優先登機",
-      "referral_url": "https://example.com/apply/sc_cathay_priority",
+      "referral_url": "https://www.sc.com/hk/zh/credit-cards/cathay/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -933,7 +933,7 @@
         }
       ],
       "highlights": "頂級儲里數黑卡！食飯/網購/海外全部 $2/里、本地一般簽賬 $4/里，送 10 張國泰貴賓室券",
-      "referral_url": "https://example.com/apply/sc_cathay_private",
+      "referral_url": "https://www.sc.com/hk/zh/credit-cards/cathay/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -989,7 +989,7 @@
         }
       ],
       "highlights": "食飯、酒店、外幣無上限 2%，無需登記、自動回贈",
-      "referral_url": "https://example.com/apply/citi_cash_back",
+      "referral_url": "https://www.citibank.com.hk/chinese/credit-cards/cash-back-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1034,7 +1034,7 @@
         }
       ],
       "highlights": "本地、海外及網上購物娛樂高達 3% 積分回贈，積分永不過期",
-      "referral_url": "https://example.com/apply/citi_rewards",
+      "referral_url": "https://www.citibank.com.hk/chinese/credit-cards/rewards-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1085,7 +1085,7 @@
         }
       ],
       "highlights": "海外簽賬低至 $3/里，每年送 12 次免費機場貴賓室及旅遊保險",
-      "referral_url": "https://example.com/apply/citi_premiermiles",
+      "referral_url": "https://www.citibank.com.hk/chinese/credit-cards/premiermiles-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1139,7 +1139,7 @@
         }
       ],
       "highlights": "交電話費／寬頻費（csl、1O1O、網上行）及 The Club 網購 4% 回贈",
-      "referral_url": "https://example.com/apply/citi_the_club",
+      "referral_url": "https://www.citibank.com.hk/chinese/credit-cards/citi-the-club-credit-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1184,7 +1184,7 @@
         }
       ],
       "highlights": "HKTVmall 重度用家必備，逢星期四 95 折＋永久免年費",
-      "referral_url": "https://example.com/apply/citi_hktvmall",
+      "referral_url": "https://www.citibank.com.hk/chinese/credit-cards/hktvmall-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1255,7 +1255,7 @@
         }
       ],
       "highlights": "食飯、睇醫生、交 Gym 費單筆滿 $300 享高達 5% 現金回贈",
-      "referral_url": "https://example.com/apply/dbs_eminent",
+      "referral_url": "https://www.dbs.com.hk/personal-zh/credit-cards/cards/eminent-card",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1308,7 +1308,7 @@
         }
       ],
       "highlights": "八達通自動增值都有 $6/里，海外 $4/里，可換四大飛行里數計劃",
-      "referral_url": "https://example.com/apply/dbs_black_world",
+      "referral_url": "https://www.dbs.com.hk/personal-zh/credit-cards/cards/black-mc",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1350,7 +1350,7 @@
         }
       ],
       "highlights": "2026 升級：本地網購 5.4%、海外網購 6%（單筆滿 $300），學生／小額網購必備",
-      "referral_url": "https://example.com/apply/dbs_live_fresh",
+      "referral_url": "https://www.dbs.com.hk/personal-zh/credit-cards/cards/live-fresh-card",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1406,7 +1406,7 @@
         }
       ],
       "highlights": "百佳 2/12/22 號 92 折神卡，買餸家庭必備",
-      "referral_url": "https://example.com/apply/dbs_compass",
+      "referral_url": "https://www.dbs.com.hk/personal-zh/credit-cards/cards/compass-visa",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1464,7 +1464,7 @@
         }
       ],
       "highlights": "手機拍卡（Apple Pay / Google Pay）無門檻 5.4% 回贈，行街買嘢超好用",
-      "referral_url": "https://example.com/apply/boc_sogo_vs",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/cobrand/sogo.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1509,7 +1509,7 @@
         }
       ],
       "highlights": "高階食飯及旅遊卡！餐飲及外幣 4% 現金回贈或低至 $1.5/里，兼享免費機場貴賓室",
-      "referral_url": "https://example.com/apply/boc_cheers_vi",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/cheers/index.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1581,7 +1581,7 @@
         }
       ],
       "highlights": "永久免年費，睇戲、Netflix、Spotify、Uniqlo、IKEA 高達 10% 回贈，網購/海外 5%",
-      "referral_url": "https://example.com/apply/boc_chill",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/chill/index.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1636,7 +1636,7 @@
         }
       ],
       "highlights": "淘寶免 3% 手續費＋永久免年費＋免外幣交易費",
-      "referral_url": "https://example.com/apply/boc_taobao",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/cobrand/taobao.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1691,7 +1691,7 @@
         }
       ],
       "highlights": "大灣區北上消費 4% 回贈、免外幣手續費",
-      "referral_url": "https://example.com/apply/boc_gba",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/dualcurrency/gba.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1757,7 +1757,7 @@
         }
       ],
       "highlights": "神級無門檻網購 6%＋日本簽賬 6%（手續費僅 1%），永久免年費",
-      "referral_url": "https://example.com/apply/aeon_wakuwaku",
+      "referral_url": "https://www.aeon.com.hk/tc/privilege/creditcard-wakuwaku.html",
       "supported_payments": [
         "contactless"
       ]
@@ -1811,7 +1811,7 @@
         }
       ],
       "highlights": "食飯用 Apple/Google Pay 無門檻 6%（上限 $1,786）＋AEON 感謝日 95 折，永久免年費",
-      "referral_url": "https://example.com/apply/aeon_purple",
+      "referral_url": "https://www.aeon.com.hk/tc/privilege/creditcard-aeon-card-purple.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1870,7 +1870,7 @@
         }
       ],
       "highlights": "百搭神卡！一般簽賬及 Apple Pay 手動增值八達通 2%＋免外幣手續費（自動增值為 0.4%）",
-      "referral_url": "https://example.com/apply/earnmore",
+      "referral_url": "https://www.earnmore.com.hk/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1927,7 +1927,7 @@
         }
       ],
       "highlights": "旅遊、買機票訂酒店、睇戲、主題公園 4% 回贈兼免外幣手續費，迎新禮品豐富",
-      "referral_url": "https://example.com/apply/wewa_unionpay",
+      "referral_url": "https://www.wewacard.com/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -1989,7 +1989,7 @@
         }
       ],
       "highlights": "超市 3% 無上限、一般簽賬達標 2% 無上限，永久免年費，即簽即入賬",
-      "referral_url": "https://example.com/apply/mox_credit",
+      "referral_url": "https://mox.com/zh/features/mox-credit/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2035,7 +2035,7 @@
         }
       ],
       "highlights": "食肆、海外、醫療、健身高達 5% 回贈（每月簽滿 $4,000，上限 $10,000）",
-      "referral_url": "https://example.com/apply/bea_world",
+      "referral_url": "https://www.hkbea.com/html/tc/bea-credit-card-world-mastercard.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2140,7 +2140,7 @@
         }
       ],
       "highlights": "永久免年費、旅遊交通 6.4%、娛樂 5.4%、手機付款（Apple/Google Pay）及網購 4.4%",
-      "referral_url": "https://example.com/apply/bea_goal",
+      "referral_url": "https://www.hkbea.com/html/tc/bea-credit-card-goal-credit-card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2201,7 +2201,7 @@
         }
       ],
       "highlights": "低門檻手機支付／網購 4% 卡，永久免年費",
-      "referral_url": "https://example.com/apply/bea_ititanium",
+      "referral_url": "https://www.hkbea.com/html/tc/bea-credit-card-i-titanium-card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2266,7 +2266,7 @@
         }
       ],
       "highlights": "外幣及旅遊簽賬儲里數極快（低至 $1.68/里），每年送 8 次免費機場貴賓室",
-      "referral_url": "https://example.com/apply/amex_explorer",
+      "referral_url": "https://www.americanexpress.com/zh-hk/credit-cards/explorer-credit-card/",
       "supported_payments": [
         "contactless",
         "apple_pay"
@@ -2307,7 +2307,7 @@
         }
       ],
       "highlights": "無上限 1.2% 現金回贈，AE 商戶優惠多",
-      "referral_url": "https://example.com/apply/amex_blue_cash",
+      "referral_url": "https://www.americanexpress.com/zh-hk/credit-cards/blue-cash-credit-card/",
       "supported_payments": [
         "contactless",
         "apple_pay"
@@ -2347,7 +2347,7 @@
         }
       ],
       "highlights": "永久免年費、無上限 1% 基本回贈",
-      "referral_url": "https://example.com/apply/dahsing_one_plus",
+      "referral_url": "https://www.dahsing.com/html/tc/credit_card/card_products/generic/one_plus_card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2403,7 +2403,7 @@
         }
       ],
       "highlights": "香港車主神卡！入油、電車充電、泊車、易通行高達 8% 回贈",
-      "referral_url": "https://example.com/apply/dahsing_my_auto",
+      "referral_url": "https://www.dahsing.com/html/tc/credit_card/card_products/generic/my_auto_card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2460,7 +2460,7 @@
         }
       ],
       "highlights": "網購高達 8% 現金回贈（單筆滿 $500），網購回贈率全港數一數二",
-      "referral_url": "https://example.com/apply/sim_credit",
+      "referral_url": "https://thesim.com/tc/sim-credit-card",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2506,7 +2506,7 @@
         }
       ],
       "highlights": "高階版 sim 卡，網購 8% 兼享海外 3% 及 Mastercard World 禮遇",
-      "referral_url": "https://example.com/apply/sim_world",
+      "referral_url": "https://thesim.com/tc/sim-world-mastercard",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2548,7 +2548,7 @@
         }
       ],
       "highlights": "食飯＋網購雙 6%（每月簽滿 $3,800 啟動，上限 $3,571）",
-      "referral_url": "https://example.com/apply/cncbi_motion",
+      "referral_url": "https://www.cncbinternational.com/personal/credit-cards/motion-credit-card/tc/index.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2595,7 +2595,7 @@
         }
       ],
       "highlights": "綁定 WeChat Pay / AlipayHK 北上消費 4% 回贈、免手續費",
-      "referral_url": "https://example.com/apply/cncbi_gba",
+      "referral_url": "https://www.cncbinternational.com/personal/credit-cards/dual-currency-credit-card/tc/index.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2639,7 +2639,7 @@
         }
       ],
       "highlights": "網購 20X 積分（高達 8%），永久免年費",
-      "referral_url": "https://example.com/apply/fubon_in",
+      "referral_url": "https://www.fubonbank.com.hk/tc/cards/credit-card-products/fubon-in-visa-platinum-card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2697,7 +2697,7 @@
         }
       ],
       "highlights": "2026 新升級 eye+ 卡！網購 5%、手機拍卡 3%，每月上限高達 $10,000",
-      "referral_url": "https://example.com/apply/ccb_eye_plus_vi",
+      "referral_url": "https://www.asia.ccb.com/hongkong_tc/personal/credit_cards/eye_credit_card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2744,7 +2744,7 @@
         }
       ],
       "highlights": "本地手機支付 4%（Apple/Samsung Pay/BoC Pay+）兼免外幣手續費",
-      "referral_url": "https://example.com/apply/boc_go_diamond",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/go/index.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2785,7 +2785,7 @@
         }
       ],
       "highlights": "2026 新卡！每月首 $10,000 網購 4%，可疊加中銀狂賞派",
-      "referral_url": "https://example.com/apply/boc_bliss",
+      "referral_url": "https://www.bochk.com/tc/creditcard/promotions.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2853,7 +2853,7 @@
         }
       ],
       "highlights": "永久免年費，門檻較 World 版低，Chill 商戶 8%、網購/海外 4%",
-      "referral_url": "https://example.com/apply/boc_chill_platinum",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/chill/index.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2898,7 +2898,7 @@
         }
       ],
       "highlights": "本地／澳門實體店拍卡高達 10%（每月首 $1,000，須登記）",
-      "referral_url": "https://example.com/apply/bea_jcb_platinum",
+      "referral_url": "https://www.hkbea.com/html/tc/bea-credit-card-jcb-platinum-card.html",
       "supported_payments": [
         "contactless"
       ]
@@ -2939,7 +2939,7 @@
         }
       ],
       "highlights": "Apple Pay 簽賬 5%（每月簽滿 $3,000，上限 $4,000）",
-      "referral_url": "https://example.com/apply/bocom_credit",
+      "referral_url": "https://www.hk.bankcomm.com/hk/shtml/hk/tw/2003152/list.shtml",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -2985,7 +2985,7 @@
         }
       ],
       "highlights": "門檻比 VS 版低，食飯／睇醫生／Gym 單筆滿 $300 同樣享 5%（上限 $4,000）",
-      "referral_url": "https://example.com/apply/dbs_eminent_platinum",
+      "referral_url": "https://www.dbs.com.hk/personal-zh/credit-cards/cards/eminent-card",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3077,7 +3077,7 @@
         }
       ],
       "highlights": "滙豐卓越理財客戶專屬，永久免年費，配合最紅自主獎賞自選類別 2.4%",
-      "referral_url": "https://example.com/apply/hsbc_premier",
+      "referral_url": "https://www.hsbc.com.hk/zh-hk/credit-cards/products/premier-mastercard/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3168,7 +3168,7 @@
         }
       ],
       "highlights": "大專學生免入息證明申請，可參加滙豐最紅自主獎賞及八達通自動增值優惠",
-      "referral_url": "https://example.com/apply/hsbc_student_gold",
+      "referral_url": "https://www.hsbc.com.hk/zh-hk/credit-cards/products/visa-gold-student/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3210,7 +3210,7 @@
         }
       ],
       "highlights": "永久免年費，大專生／校友專享免年費及恒生商戶折扣",
-      "referral_url": "https://example.com/apply/hangseng_uni",
+      "referral_url": "https://www.hangseng.com/zh-hk/personal/cards/products/university-affinity-cards/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3250,7 +3250,7 @@
         }
       ],
       "highlights": "免外幣手續費，適合北上及大灣區消費",
-      "referral_url": "https://example.com/apply/hangseng_unionpay",
+      "referral_url": "https://www.hangseng.com/zh-hk/personal/cards/products/unionpay-credit-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3321,7 +3321,7 @@
         }
       ],
       "highlights": "香港返工搭車神卡！港鐵、巴士、渡輪、小巴車費高達 15% 回贈",
-      "referral_url": "https://example.com/apply/citi_octopus",
+      "referral_url": "https://www.citibank.com.hk/chinese/credit-cards/octopus-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3373,7 +3373,7 @@
         }
       ],
       "highlights": "頂級旅遊卡！全球酒店住 4 付 3、無限次機場貴賓室、海外 $4/里",
-      "referral_url": "https://example.com/apply/citi_prestige",
+      "referral_url": "https://www.citibank.com.hk/chinese/credit-cards/prestige-card/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3417,7 +3417,7 @@
         }
       ],
       "highlights": "門檻較 VI 版低！餐飲及海外 3.2% 或 $1.875/里，適合中產食飯旅遊",
-      "referral_url": "https://example.com/apply/boc_cheers_vs",
+      "referral_url": "https://www.bochk.com/tc/creditcard/details/cheers/index.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3466,7 +3466,7 @@
         }
       ],
       "highlights": "Visa 版 WeWa！自選手機支付／旅遊／娛樂 4%，接受度比銀聯更高",
-      "referral_url": "https://example.com/apply/wewa_vs",
+      "referral_url": "https://www.wewacard.com/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3537,7 +3537,7 @@
         }
       ],
       "highlights": "去台灣旅行必備神卡！台幣簽賬 20X 積分（10% 回贈 / $0.75/里），日韓 5%",
-      "referral_url": "https://example.com/apply/fubon_vi",
+      "referral_url": "https://www.fubonbank.com.hk/tc/cards/credit-card-products/fubon-visa-infinite-card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3601,7 +3601,7 @@
         }
       ],
       "highlights": "台灣旅遊高回贈卡（台幣 8%、日韓 4%），入息門檻較低",
-      "referral_url": "https://example.com/apply/fubon_platinum",
+      "referral_url": "https://www.fubonbank.com.hk/tc/cards/credit-card-products/fubon-visa-platinum-card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3665,7 +3665,7 @@
         }
       ],
       "highlights": "免外幣手續費！2026 內地／海外手機支付及外幣簽賬高達 7% 回贈",
-      "referral_url": "https://example.com/apply/icbc_gba_unionpay",
+      "referral_url": "https://www.icbcasia.com/icbc/%e6%b5%b7%e5%a4%96%e5%88%86%e8%a1%8c/%e5%b7%a5%e9%8a%80%e4%ba%9e%e6%b4%b2%e7%b6%b2%e7%ab%99/tc/%e5%80%8b%e4%ba%ba%e9%87%91%e8%9e%8d/%e4%bf%a1%e7%94%a8%e5%8d%a1/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3710,7 +3710,7 @@
         }
       ],
       "highlights": "永久免年費＋無上限 1.5% 現金回贈，大額簽賬百搭選擇",
-      "referral_url": "https://example.com/apply/icbc_horoscope",
+      "referral_url": "https://www.icbcasia.com/icbc/%e6%b5%b7%e5%a4%96%e5%88%86%e8%a1%8c/%e5%b7%a5%e9%8a%80%e4%ba%9e%e6%b4%b2%e7%b6%b2%e7%ab%99/tc/%e5%80%8b%e4%ba%ba%e9%87%91%e8%9e%8d/%e4%bf%a1%e7%94%a8%e5%8d%a1/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3753,7 +3753,7 @@
         }
       ],
       "highlights": "北上及海外全年 $0 外幣手續費，配合季度推廣享高達 6% 回贈",
-      "referral_url": "https://example.com/apply/ccb_unionpay",
+      "referral_url": "https://www.asia.ccb.com/hongkong_tc/personal/credit_cards/cup_dual_currency/",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3806,7 +3806,7 @@
         }
       ],
       "highlights": "香港主力儲 Avios 信用卡！海外／網購 $4/Avios、本地 $6/Avios",
-      "referral_url": "https://example.com/apply/dahsing_ba",
+      "referral_url": "https://www.dahsing.com/html/tc/credit_card/card_products/cobrand/british_airways_platinum_card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3857,7 +3857,7 @@
         }
       ],
       "highlights": "直接儲日本 ANA 全日空里數，海外 $4/里",
-      "referral_url": "https://example.com/apply/dahsing_ana",
+      "referral_url": "https://www.dahsing.com/html/tc/credit_card/card_products/cobrand/ana_world_mastercard.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3916,7 +3916,7 @@
         }
       ],
       "highlights": "直接儲 JAL 日本航空里數，日本旅遊及日航乘客適用",
-      "referral_url": "https://example.com/apply/aeon_jal",
+      "referral_url": "https://www.aeon.com.hk/tc/privilege/creditcard-jal.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -3960,7 +3960,7 @@
         }
       ],
       "highlights": "頂級簽賬卡（細頭）！送環球餐饗簽賬額、旅遊保險、無限次 Centurion 貴賓室",
-      "referral_url": "https://example.com/apply/amex_platinum",
+      "referral_url": "https://www.americanexpress.com/zh-hk/charge-cards/platinum-card/",
       "supported_payments": [
         "contactless",
         "apple_pay"
@@ -3998,7 +3998,7 @@
         }
       ],
       "highlights": "永久免年費入門 AE 卡，適合食 AE Offers 商戶優惠",
-      "referral_url": "https://example.com/apply/amex_essential",
+      "referral_url": "https://www.americanexpress.com/zh-hk/credit-cards/essential-credit-card/",
       "supported_payments": [
         "contactless",
         "apple_pay"
@@ -4036,7 +4036,7 @@
         }
       ],
       "highlights": "免外幣手續費，中港兩地雙幣結算",
-      "referral_url": "https://example.com/apply/cmb_winglung_unionpay",
+      "referral_url": "https://www.cmbwinglungbank.com/wlb_corporate/hk/personal/credit-card.html",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -4077,7 +4077,7 @@
         }
       ],
       "highlights": "上海商業銀行高階卡，餐飲及海外享額外積分",
-      "referral_url": "https://example.com/apply/shacom_world",
+      "referral_url": "https://www.shacombank.com.hk/tch/personal/cards/type/index.jsp",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -4116,7 +4116,7 @@
         }
       ],
       "highlights": "免外幣手續費，適合中港雙幣消費",
-      "referral_url": "https://example.com/apply/shacom_unionpay",
+      "referral_url": "https://www.shacombank.com.hk/tch/personal/cards/type/index.jsp",
       "supported_payments": [
         "contactless",
         "apple_pay",
@@ -4157,7 +4157,7 @@
         }
       ],
       "highlights": "免外幣手續費，適合北上及大灣區消費",
-      "referral_url": "https://example.com/apply/bocom_unionpay",
+      "referral_url": "https://www.hk.bankcomm.com/hk/shtml/hk/tw/2003152/list.shtml",
       "supported_payments": [
         "contactless",
         "apple_pay",
