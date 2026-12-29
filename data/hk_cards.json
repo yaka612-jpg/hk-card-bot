@@ -2266,11 +2266,12 @@
         }
       ],
       "highlights": "外幣及旅遊簽賬儲里數極快（低至 $1.68/里），每年送 8 次免費機場貴賓室",
-      "referral_url": "https://www.americanexpress.com/zh-hk/credit-cards/explorer-credit-card/",
+      "referral_url": "https://americanexpress.com/zh-hk/referral/essential?ref=tAICHYMFS9&XL=MNANS",
       "supported_payments": [
         "contactless",
         "apple_pay"
-      ]
+      ],
+      "welcome_offer": "經推薦連結進入後撳「瀏覽其他卡」申請此卡，同享美國運通推薦迎新（實際以官網條款為準）"
     },
     {
       "id": "amex_blue_cash",
@@ -2307,11 +2308,12 @@
         }
       ],
       "highlights": "無上限 1.2% 現金回贈，AE 商戶優惠多",
-      "referral_url": "https://www.americanexpress.com/zh-hk/credit-cards/blue-cash-credit-card/",
+      "referral_url": "https://americanexpress.com/zh-hk/referral/essential?ref=tAICHYMFS9&XL=MNANS",
       "supported_payments": [
         "contactless",
         "apple_pay"
-      ]
+      ],
+      "welcome_offer": "經推薦連結進入後撳「瀏覽其他卡」申請此卡，同享美國運通推薦迎新（實際以官網條款為準）"
     },
     {
       "id": "dahsing_one_plus",
@@ -3960,11 +3962,12 @@
         }
       ],
       "highlights": "頂級簽賬卡（細頭）！送環球餐饗簽賬額、旅遊保險、無限次 Centurion 貴賓室",
-      "referral_url": "https://www.americanexpress.com/zh-hk/charge-cards/platinum-card/",
+      "referral_url": "https://americanexpress.com/zh-hk/referral/essential?ref=tAICHYMFS9&XL=MNANS",
       "supported_payments": [
         "contactless",
         "apple_pay"
-      ]
+      ],
+      "welcome_offer": "經推薦連結進入後撳「瀏覽其他卡」申請此卡，同享美國運通推薦迎新（實際以官網條款為準）"
     },
     {
       "id": "amex_essential",
@@ -3998,11 +4001,12 @@
         }
       ],
       "highlights": "永久免年費入門 AE 卡，適合食 AE Offers 商戶優惠",
-      "referral_url": "https://www.americanexpress.com/zh-hk/credit-cards/essential-credit-card/",
+      "referral_url": "https://americanexpress.com/zh-hk/referral/essential?ref=tAICHYMFS9&XL=MNANS",
       "supported_payments": [
         "contactless",
         "apple_pay"
-      ]
+      ],
+      "welcome_offer": "經推薦連結申請享美國運通推薦迎新獎賞（實際以官網最新條款為準）"
     },
     {
       "id": "cmb_winglung_unionpay",
