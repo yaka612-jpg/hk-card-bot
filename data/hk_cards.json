@@ -4,7 +4,7 @@
     "currency": "HKD",
     "last_updated": "2026-12-29",
     "disclaimer": "信用卡回贈條款、上限及最低簽賬要求會隨銀行推廣期變動，實際回贈以發卡銀行最新條款為準。",
-    "last_checked_at": "2026-12-29T20:19:18.250+08:00"
+    "last_checked_at": "2026-12-29T20:22:15.658+08:00"
   },
   "cards": [
     {
@@ -1421,6 +1421,19 @@
       "fx_fee": 0.0195,
       "base_rate": 0.004,
       "rules": [
+        {
+          "categories": [
+            "online",
+            "dining",
+            "travel",
+            "local_retail"
+          ],
+          "rate": 0.05,
+          "requires_registration": true,
+          "action": "需先登記",
+          "valid_until": "2026-12-29",
+          "note": "自選類別簽賬額外 5% 回贈"
+        },
         {
           "categories": [
             "online"
