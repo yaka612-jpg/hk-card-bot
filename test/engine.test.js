@@ -789,3 +789,68 @@ test("AI promo patch guardrails reject same-day, overly broad, and dominated ove
   assert.equal(mockData.cards[0].rules.length, 2);
 });
 
+test("HK merchant directory JSON auto-classifies stores without collision across Engine, Bot, and Web API", async () => {
+  const http = await import("node:http");
+  const { createWebPortalHandler } = await import("../src/webPortal.js");
+  const { getAllMerchants, matchMerchants } = await import("../src/merchantCatalogue.js");
+
+  const merchants = getAllMerchants();
+  assert.ok(merchants.length >= 80, `Expected >= 80 HK merchants, got ${merchants.length}`);
+
+  // Specific store names must NOT collide with shorter overlapping aliases
+  const elec = matchMerchants("百老匯電器買電視 $3000");
+  assert.equal(elec.length, 1);
+  assert.equal(elec[0].category, "online");
+
+  const cinema = matchMerchants("百老匯戲院睇戲 $240");
+  assert.equal(cinema.length, 1);
+  assert.equal(cinema[0].category, "entertainment");
+
+  const pnsOnline = _parse("百佳網店 $500");
+  assert.equal(pnsOnline.primaryCategory, "online");
+  assert.equal(pnsOnline.matchedMerchants[0].id, "parknshop_online");
+
+  // Overseas-flagged store sets isOverseas even without country prefix
+  const oy = _parse("OLIVE YOUNG $500");
+  assert.equal(oy.isOverseas, true);
+  assert.equal(oy.matchedMerchants[0].id, "olive_young");
+
+  // Bot commands & spend badge
+  const { bot, db, catalogue } = createTestBot();
+  const dirReply = bot.handleMessage("u_dir", "商戶");
+  assert.match(dirReply, /香港常用商戶自動分類/);
+  assert.match(dirReply, /餐飲／食飯/);
+
+  const superReply = bot.handleMessage("u_dir", "店舖 超市");
+  assert.match(superReply, /百佳 ParknShop/);
+  assert.match(superReply, /7-Eleven/);
+
+  const spendReply = bot.handleMessage("u_dir", "7仔 $50");
+  assert.match(spendReply, /自動辨識：7-Eleven/);
+
+  // Web Portal /api/merchants & /api/calculate
+  const webPortal = createWebPortalHandler({ db, catalogue, botHandler: bot });
+  const srv = http.createServer(async (req, res) => {
+    const reqUrl = new URL(req.url || "/", "http://localhost");
+    if (await webPortal(req, res, reqUrl)) return;
+    res.writeHead(404).end();
+  });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const mRes = await (await fetch(`${base}/api/merchants?cat=supermarket`)).json();
+    assert.ok(mRes.totalMerchants >= 80);
+    assert.ok(mRes.merchants.some((m) => m.id === "parknshop"));
+
+    const calcRes = await (
+      await fetch(`${base}/api/calculate?q=${encodeURIComponent("譚仔 $100")}`)
+    ).json();
+    assert.equal(calcRes.matchedMerchants[0].id, "tamjai");
+    assert.equal(calcRes.matchedMerchants[0].category, "dining");
+  } finally {
+    srv.close();
+    db.close();
+  }
+});
+
+

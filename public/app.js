@@ -6,6 +6,10 @@ const state = {
   ownedIds: loadOwnedIds(),
   allCards: [],
   walletFilter: "",
+  merchantCategories: [],
+  allMerchants: [],
+  merchantCat: "dining",
+  merchantFilter: "",
 };
 
 function loadOwnedIds() {
@@ -189,8 +193,12 @@ async function runCalculation() {
         ? `按你已選 ${state.ownedIds.length} 張卡`
         : `全港 ${data.totalCards || 73} 張卡比拼`;
     const fxText = data.isOverseas ? " · 已扣外幣手續費" : "";
+    const merchantText =
+      data.matchedMerchants && data.matchedMerchants.length > 0
+        ? `已辨識：${data.matchedMerchants.map((m) => m.name).join("、")} · `
+        : "";
     if (metaTag) {
-      metaTag.textContent = `${data.categoryLabel} · HK$${data.amount}${fxText} · ${scopeText}`;
+      metaTag.textContent = `${merchantText}${data.categoryLabel} · HK$${data.amount}${fxText} · ${scopeText}`;
     }
 
     readyList.innerHTML =
@@ -366,8 +374,109 @@ function initInteractions() {
     renderWalletPicker();
     runCalculation();
   });
+
+  document
+    .getElementById("merchant-search-input")
+    ?.addEventListener("input", (e) => {
+      state.merchantFilter = e.target.value || "";
+      renderMerchantsGrid();
+    });
+}
+
+function renderMerchantTabs() {
+  const wrap = document.getElementById("merchant-cat-tabs");
+  if (!wrap) return;
+  const tabs = [
+    { key: "all", label: "全部", count: state.allMerchants.length },
+    ...state.merchantCategories,
+  ];
+  wrap.innerHTML = tabs
+    .map(
+      (t) => `<button type="button" class="chip-btn ${state.merchantCat === t.key ? "active" : ""}" data-mcat="${escapeHtml(t.key)}">
+        ${escapeHtml(t.label)} (${t.count})
+      </button>`
+    )
+    .join("");
+
+  wrap.querySelectorAll("[data-mcat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.merchantCat = btn.getAttribute("data-mcat") || "all";
+      renderMerchantTabs();
+      renderMerchantsGrid();
+    });
+  });
+}
+
+function renderMerchantsGrid() {
+  const grid = document.getElementById("merchants-grid");
+  if (!grid) return;
+  const q = state.merchantFilter.trim().toLowerCase();
+  const filtered = state.allMerchants.filter((m) => {
+    if (!q && state.merchantCat !== "all" && m.category !== state.merchantCat) {
+      return false;
+    }
+    if (!q) return true;
+    return (
+      m.name.toLowerCase().includes(q) ||
+      m.categoryLabel.toLowerCase().includes(q) ||
+      m.sampleQuery.toLowerCase().includes(q)
+    );
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="result-plate"><p class="plate-note">搵唔到相關店舖，可以直接喺上方輸入店名＋金額試算。</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map((m) => {
+      const fxTag = m.isOverseas ? " · 外幣" : "";
+      return `<button type="button" class="merchant-chip-card" data-merchant-query="${escapeHtml(m.sampleQuery)}">
+        <span class="merchant-chip-name">${escapeHtml(m.name)}</span>
+        <span class="merchant-chip-meta">${escapeHtml(m.categoryLabel)}${fxTag} · $${m.defaultAmount}</span>
+      </button>`;
+    })
+    .join("");
+
+  grid.querySelectorAll("[data-merchant-query]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const qVal = btn.getAttribute("data-merchant-query");
+      const input = document.getElementById("spend-query-input");
+      if (qVal && input) {
+        input.value = qVal;
+        state.query = qVal;
+        document
+          .querySelectorAll("#preset-strip .chip-btn")
+          .forEach((b) => b.classList.toggle("active", b.dataset.query === qVal));
+        document
+          .getElementById("calculator")
+          ?.scrollIntoView({ behavior: "smooth" });
+        runCalculation();
+      }
+    });
+  });
+}
+
+async function loadMerchants() {
+  try {
+    const res = await fetch("/api/merchants");
+    if (!res.ok) return;
+    const data = await res.json();
+    state.merchantCategories = data.categories || [];
+    state.allMerchants = data.merchants || [];
+    const tag = document.getElementById("merchants-count-tag");
+    if (tag) {
+      tag.textContent = `${data.totalMerchants || state.allMerchants.length} 間常用商戶 · ${state.merchantCategories.length} 大分類 · 單撳即計`;
+    }
+    renderMerchantTabs();
+    renderMerchantsGrid();
+  } catch {
+    // Non-fatal merchant list load
+  }
 }
 
 initInteractions();
 loadDealsAndCards();
+loadMerchants();
 runCalculation();
+

@@ -10,6 +10,7 @@ import {
   recommendPortfolioGaps,
   recommendCarryToday,
 } from "./rebateEngine.js";
+import { searchMerchants, listMerchantCategories } from "./merchantCatalogue.js";
 import { getTodayHkt } from "./promoRadar.js";
 
 function pct(rate) {
@@ -144,6 +145,19 @@ export class CardBotHandler {
       return this.latestPromosMessage(userId);
     }
 
+    // 8c. HK merchant directory & auto-categorization list: "商戶" / "店舖" / "商戶 超市"
+    if (
+      ["商戶", "店舖", "店鋪", "商店", "商戶分類", "店舖分類", "merchants", "/merchants", "stores"].includes(
+        lower
+      )
+    ) {
+      return this.listMerchantsMessage();
+    }
+    const merchantMatch = text.match(/^(?:商戶|店舖|店鋪|商店|merchants|\/merchants)\s+(.+)$/i);
+    if (merchantMatch) {
+      return this.listMerchantsMessage(merchantMatch[1].trim());
+    }
+
     // 9. Direct bank name shortcut (e.g. user just sends "滙豐" or "HSBC")
     const bankCards = this.catalogue.getCardsByBank(text);
     if (bankCards.length > 0 && text.length <= 12) {
@@ -172,12 +186,76 @@ export class CardBotHandler {
       DIVIDER,
       "📱 *快捷鍵一覽*",
       "• *🔥 最新優惠* — 每日精選全港最新信用卡著數",
+      "• *🏪 商戶分類* — 睇香港常用店舖名單同自動分類",
       "• *🎒 今日帶咩卡* — 記錄電話／隨身卡＋建議帶邊張",
       "• *👛 我嘅卡* — 睇銀包同設定自選獎賞",
       "• *➕ 加／減卡* — 撳銀行逐張剔選",
       "• *💳 付款方式* — 預設 Apple/Google Pay、八達通等",
       "• *🌟 新卡推介* — 睇卡組缺口推介",
     ].join("\n");
+  }
+
+  listMerchantsMessage(filterText = "") {
+    const raw = String(filterText || "").trim();
+    const catAliases = [
+      { key: "dining", kws: ["餐飲", "食飯", "食", "餐廳", "外賣", "dining"] },
+      { key: "supermarket", kws: ["超市", "便利店", "藥妝", "買餸", "supermarket"] },
+      { key: "online", kws: ["網購", "網店", "家電", "電器", "online"] },
+      { key: "travel", kws: ["旅遊", "旅行", "機票", "酒店", "travel"] },
+      { key: "entertainment", kws: ["娛樂", "睇戲", "戲院", "串流", "打機", "entertainment"] },
+      { key: "transport", kws: ["交通", "入油", "泊車", "充電", "transport"] },
+      { key: "medical", kws: ["醫療", "醫生", "診所", "醫院", "medical"] },
+      { key: "fitness", kws: ["健身", "運動", "gym", "fitness"] },
+      { key: "overseas", kws: ["海外", "日本", "韓國", "外幣", "內地", "overseas"] },
+      { key: "local_retail", kws: ["本地零售", "百貨", "商場", "零售", "local_retail"] },
+    ];
+
+    if (!raw) {
+      const cats = listMerchantCategories(CATEGORY_LABELS);
+      const total = cats.reduce((acc, c) => acc + c.count, 0);
+      const lines = [
+        `🏪 *香港常用商戶自動分類（共 ${total} 間代表商戶）*`,
+        "",
+      ];
+      for (const c of cats) {
+        const sample = searchMerchants({ category: c.key })
+          .slice(0, 6)
+          .map((m) => m.name.replace(/\s*\(.*?\)\s*/g, "").split(" ")[0])
+          .join("、");
+        lines.push(`• *${c.label}*（${c.count}）：${sample}…`);
+      }
+      lines.push(
+        "",
+        "👉 打 `商戶 超市`、`商戶 餐飲` 或 `商戶 壽司` 睇詳細名單，或直接打店名＋金額（例如 `7仔 $50`）即計！"
+      );
+      return lines.join("\n");
+    }
+
+    const matchedCat = catAliases.find((a) =>
+      a.kws.some((kw) => raw.toLowerCase() === kw || raw.toLowerCase().includes(kw))
+    );
+    const results = matchedCat
+      ? searchMerchants({ category: matchedCat.key })
+      : searchMerchants({ query: raw });
+
+    if (results.length === 0) {
+      return `❓ 暫時搵唔到「${raw}」相關商戶。你可以直接輸入「${raw} $500」試算，或打 \`商戶\` 睇全部分類。`;
+    }
+
+    const heading = matchedCat
+      ? `🏪 *${CATEGORY_LABELS[matchedCat.key]}*（${results.length} 間）`
+      : `🔍 *搜尋商戶「${raw}」*（${results.length} 間）`;
+
+    const lines = [
+      heading,
+      "",
+      ...results.map((m) => {
+        const catLabel = CATEGORY_LABELS[m.category] || m.category;
+        const ex = `${m.name.split(" ")[0]} $${m.defaultAmount || 500}`;
+        return `• *${m.name}*（${catLabel}）— 試算：\`${ex}\``;
+      }),
+    ];
+    return lines.join("\n");
   }
 
   listBanksMessage() {
@@ -559,8 +637,13 @@ export class CardBotHandler {
       pmHeader = `📲 預設付款方式：${formatPaymentMethods(pmState.methods) || "未啟用"}`;
     }
 
+    const merchantLine =
+      spend.matchedMerchants?.length > 0
+        ? `🏷️ 自動辨識：${spend.matchedMerchants.map((m) => m.name).join("、")}`
+        : "";
     const lines = [
       `🧾 *${catText}* · ${amountText}`,
+      merchantLine,
       pmHeader,
       spend.isOverseas ? "🌍 海外／外幣簽賬（已扣外幣手續費）" : "",
     ].filter(Boolean);

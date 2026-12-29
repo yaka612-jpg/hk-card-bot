@@ -1,3 +1,5 @@
+import { matchMerchants } from "./merchantCatalogue.js";
+
 export const CATEGORY_LABELS = {
   online: "網上購物",
   dining: "餐飲／食飯",
@@ -698,8 +700,13 @@ export function parseSpendQuery(rawText) {
     amountEstimated = true;
   }
 
-  // Detect overseas / foreign currency
-  const isOverseas = OVERSEAS_HINTS.some((kw) => lower.includes(kw));
+  // Auto-recognize HK merchants from data/hk_merchants.json (longest alias first)
+  const matchedMerchants = matchMerchants(lower);
+
+  // Detect overseas / foreign currency (either from hints or overseas-flagged merchants)
+  const isOverseas =
+    OVERSEAS_HINTS.some((kw) => lower.includes(kw)) ||
+    matchedMerchants.some((m) => m.isOverseas);
 
   // Detect explicitly mentioned payment methods
   const explicitPaymentMethods = [];
@@ -709,10 +716,27 @@ export function parseSpendQuery(rawText) {
     }
   }
 
-  // Detect categories (may match multiple, e.g. online + travel or overseas + dining)
+  // Mask matched merchant aliases before running generic CATEGORY_KEYWORDS
+  // so e.g. "百老匯電器" stays "online" and doesn't collide with "百老匯" (entertainment).
+  let maskedLower = lower;
+  for (const m of matchedMerchants) {
+    if (m.matchedAlias) {
+      maskedLower = maskedLower.replaceAll(m.matchedAlias, " ".repeat(m.matchedAlias.length));
+    }
+  }
+
+  // Detect categories (matched merchant categories first, then additional generic keywords)
   const matchedCategories = [];
+  for (const m of matchedMerchants) {
+    if (m.category && !matchedCategories.includes(m.category)) {
+      matchedCategories.push(m.category);
+    }
+  }
   for (const entry of CATEGORY_KEYWORDS) {
-    if (entry.keywords.some((kw) => lower.includes(kw))) {
+    if (
+      !matchedCategories.includes(entry.category) &&
+      entry.keywords.some((kw) => maskedLower.includes(kw))
+    ) {
       matchedCategories.push(entry.category);
     }
   }
@@ -728,6 +752,7 @@ export function parseSpendQuery(rawText) {
     amountEstimated,
     isOverseas,
     explicitPaymentMethods,
+    matchedMerchants,
     categories: matchedCategories,
     primaryCategory: matchedCategories[0],
   };

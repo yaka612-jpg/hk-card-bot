@@ -45,6 +45,7 @@
 
         <nav class="nav-links" aria-label="主要導覽">
           <a href="#calculator" class="nav-link" id="nav-link-calc">即時回贈試算</a>
+          <a href="#merchants" class="nav-link" id="nav-link-merchants">商戶分類</a>
           <a href="#radar" class="nav-link" id="nav-link-radar">最新著數雷達</a>
           <a
             href="https://t.me/hk_rebate_deals"
@@ -234,6 +235,31 @@
           </div>
 
           <div class="deals-grid" id="deals-grid"></div>
+        </div>
+      </section>
+
+      <section class="merchants-section" id="merchants">
+        <div class="container">
+          <div class="section-bar">
+            <div>
+              <p class="eyebrow-spec">HK MERCHANT DIRECTORY · AUTO-CLASSIFICATION</p>
+              <h2 class="section-title">香港常用店舖名單（自動分類）</h2>
+            </div>
+            <span class="query-meta-tag" id="merchants-count-tag">正在載入商戶名單…</span>
+          </div>
+
+          <div class="merchants-toolbar">
+            <div class="merchant-cat-tabs" id="merchant-cat-tabs"></div>
+            <input
+              type="search"
+              id="merchant-search-input"
+              class="merchant-search-input"
+              placeholder="搜尋店舖（如 7仔 / 譚仔 / DONKI）"
+              aria-label="搜尋香港商戶"
+            />
+          </div>
+
+          <div class="merchants-grid" id="merchants-grid"></div>
         </div>
       </section>
 

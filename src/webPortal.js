@@ -13,6 +13,11 @@ import {
   DEFAULT_PROMO_CHANNEL,
   getTodayHkt,
 } from "./promoRadar.js";
+import {
+  getAllMerchants,
+  searchMerchants,
+  listMerchantCategories,
+} from "./merchantCatalogue.js";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -133,6 +138,33 @@ export function createWebPortalHandler({
       return true;
     }
 
+    // 2b. Categorized Hong Kong merchant directory API
+    if (pathname === "/api/merchants") {
+      const cat = (reqUrl.searchParams.get("cat") || "").trim();
+      const q = (reqUrl.searchParams.get("q") || "").trim();
+      const items = searchMerchants({ category: cat, query: q }).map((m) => ({
+        id: m.id,
+        name: m.name,
+        category: m.category,
+        categoryLabel: CATEGORY_LABELS[m.category] || m.category,
+        defaultAmount: m.defaultAmount || 500,
+        isOverseas: Boolean(m.isOverseas),
+        sampleQuery: `${m.aliases?.[0] || m.name} $${m.defaultAmount || 500}`,
+      }));
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+      });
+      res.end(
+        JSON.stringify({
+          totalMerchants: getAllMerchants().length,
+          categories: listMerchantCategories(CATEGORY_LABELS),
+          merchants: items,
+        })
+      );
+      return true;
+    }
+
     // 3. Instant spend rebate calculator API
     if (pathname === "/api/calculate") {
       const rawQ = (reqUrl.searchParams.get("q") || "壽司郎 $600").slice(0, 120);
@@ -185,6 +217,13 @@ export function createWebPortalHandler({
           amount: spend.amount,
           isOverseas: spend.isOverseas,
           categoryLabel,
+          matchedMerchants: (spend.matchedMerchants || []).map((m) => ({
+            id: m.id,
+            name: m.name,
+            category: m.category,
+            categoryLabel: CATEGORY_LABELS[m.category] || m.category,
+            isOverseas: Boolean(m.isOverseas),
+          })),
           totalCards: allCards.length,
           ready: ready
             .filter((r) => r.paymentCompatible)

@@ -748,6 +748,79 @@ a {
   margin: 0 0 12px;
 }
 
+/* Merchants Directory Section */
+.merchants-section {
+  padding: 40px 0 46px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.merchants-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.merchant-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.merchant-search-input {
+  min-width: 220px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-bevel);
+  background: var(--bg-carbon);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+}
+
+.merchant-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.merchants-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+}
+
+.merchant-chip-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: linear-gradient(180deg, var(--bg-plate) 0%, var(--bg-carbon) 100%);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.merchant-chip-card:hover {
+  border-color: hsla(37, 30%, 71%, 0.55);
+  transform: translateY(-1px);
+}
+
+.merchant-chip-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.merchant-chip-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--metal-champagne);
+}
+
 .site-footer {
   padding: 24px 0 36px;
   border-top: 1px solid var(--border-hairline);
@@ -773,8 +846,13 @@ a {
     flex-direction: column;
   }
 
+  .merchant-search-input {
+    width: 100%;
+  }
+
   .eco-plate {
     flex-direction: column;
     align-items: flex-start;
   }
 }
+
