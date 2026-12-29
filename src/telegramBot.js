@@ -1956,8 +1956,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   scheduleDailyHktReload(catalogue, cardsUrl, tgBot);
   schedulePromoRadar(tgBot);
 
-  // Health-check, WhatsApp /webhook & /go/<cardId> click-tracking redirect server
+  // Health-check, Matte-Titanium Web Portal, WhatsApp /webhook & /go/<cardId> server
+  const { createWebPortalHandler } = await import("./webPortal.js");
   const waWebhook = createWhatsAppWebhookHandler({ botHandler, db, catalogue });
+  const webPortal = createWebPortalHandler({
+    db,
+    catalogue,
+    botHandler,
+    getBotUsername: () => tgBot.botUsername,
+    getChannelId: () => tgBot.getPromoChannelId(),
+  });
   const port = Number(process.env.PORT || 0);
   if (port > 0) {
     http
@@ -1989,6 +1997,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
             res.end("Card link not found");
             return;
           }
+
+          // 3. Public Matte-Titanium Web Portal & JSON APIs (/, /deals, /api/*, /assets/*)
+          if (await webPortal(req, res, reqUrl)) {
+            return;
+          }
         } catch (err) {
           console.error("HTTP handler error:", err.message);
         }
@@ -1997,7 +2010,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         res.end(
           JSON.stringify({
             status: "ok",
-            mode: "telegram_and_whatsapp",
+            mode: "telegram_whatsapp_web",
             whatsapp_configured: waWebhook.isConfigured(),
             cards_loaded: catalogue.getAllCards().length,
             last_updated: catalogue.meta?.last_updated || null,
@@ -2005,7 +2018,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         );
       })
       .listen(port, "0.0.0.0", () => {
-        console.log(`Health, WhatsApp /webhook & /go/ server listening on 0.0.0.0:${port}`);
+        console.log(`Web Portal, Health, WhatsApp /webhook & /go/ listening on 0.0.0.0:${port}`);
       });
   }
 

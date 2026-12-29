@@ -540,5 +540,65 @@ test("Adding Bot as Channel Admin (my_chat_member) auto-binds channel, pins welc
   db.close();
 });
 
+test("Web Portal serves Matte-Titanium HTML, /api/promos, /api/cards, /api/calculate, and preserves /health", async () => {
+  const http = await import("node:http");
+  const { createWebPortalHandler } = await import("../src/webPortal.js");
+  const { bot, db, catalogue } = createTestBot();
+  const snap = JSON.parse(
+    fs.readFileSync(new URL("../data/published_promos.json", import.meta.url), "utf8")
+  );
+  db.seedPublishedPromos(snap.promos, "2026-12-28");
+
+  const webPortal = createWebPortalHandler({ db, catalogue, botHandler: bot });
+  const srv = http.createServer(async (req, res) => {
+    const reqUrl = new URL(req.url || "/", "http://localhost");
+    if (await webPortal(req, res, reqUrl)) return;
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ status: "ok" }));
+  });
+
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const port = srv.address().port;
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    // 1. Browser HTML landing page
+    const htmlRes = await fetch(`${base}/`, { headers: { Accept: "text/html" } });
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.match(html, /埋單一秒，計出最高回贈/);
+    assert.match(html, /og-titanium\.jpg/);
+
+    // 2. Live calculate API (Sushiro $600 -> HSBC Red 8%)
+    const calcRes = await fetch(
+      `${base}/api/calculate?q=${encodeURIComponent("壽司郎 $600")}`
+    );
+    const calc = await calcRes.json();
+    assert.equal(calc.ready[0].id, "hsbc_red");
+    assert.equal(calc.ready[0].netRate, 0.08);
+    assert.equal(calc.ready[0].netReward, 48);
+
+    // 3. Wallet-filtered calculate API suggests higher-rate unowned upgrade
+    const filteredRes = await fetch(
+      `${base}/api/calculate?q=${encodeURIComponent("壽司郎 $600")}&cards=sc_smart`
+    );
+    const filtered = await filteredRes.json();
+    assert.equal(filtered.ready[0].id, "sc_smart");
+    assert.ok(filtered.upgrades.length >= 1);
+
+    // 4. Promos & Cards APIs + /health JSON preservation
+    const promos = await (await fetch(`${base}/api/promos`)).json();
+    assert.equal(promos.promos.length, 5);
+    const cards = await (await fetch(`${base}/api/cards`)).json();
+    assert.ok(cards.totalCards >= 73);
+    const health = await (await fetch(`${base}/health`)).json();
+    assert.equal(health.status, "ok");
+  } finally {
+    srv.close();
+    db.close();
+  }
+});
+
+
 
 
