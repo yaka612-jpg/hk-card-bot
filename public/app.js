@@ -1,34 +1,12 @@
-const STORAGE_KEY = "hk_card_bot_owned_ids_v1";
-
 const state = {
   query: "壽司郎 $600",
   pay: "all",
-  ownedIds: loadOwnedIds(),
   allCards: [],
-  walletFilter: "",
   merchantCategories: [],
   allMerchants: [],
   merchantCat: "dining",
   merchantFilter: "",
 };
-
-function loadOwnedIds() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveOwnedIds(ids) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
 
 function escapeHtml(str) {
   return String(str || "")
@@ -36,57 +14,6 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-function updateWalletButtonLabel() {
-  const btn = document.getElementById("wallet-toggle-btn");
-  if (!btn) return;
-  if (state.ownedIds.length === 0) {
-    btn.textContent = `自選我嘅卡組（全部 ${state.allCards.length || 73} 張）`;
-  } else {
-    btn.textContent = `我嘅卡組（已揀 ${state.ownedIds.length} 張）`;
-  }
-}
-
-function renderWalletPicker() {
-  const grid = document.getElementById("wallet-cards-grid");
-  if (!grid) return;
-  const q = state.walletFilter.trim().toLowerCase();
-  const ownedSet = new Set(state.ownedIds);
-
-  const filtered = state.allCards.filter((c) => {
-    if (!q) return true;
-    return (
-      c.nameZh.toLowerCase().includes(q) ||
-      c.bankZh.toLowerCase().includes(q) ||
-      c.bankEn.toLowerCase().includes(q) ||
-      c.id.toLowerCase().includes(q)
-    );
-  });
-
-  grid.innerHTML = filtered
-    .map((c) => {
-      const checked = ownedSet.has(c.id);
-      return `<button type="button" class="wallet-card-check ${checked ? "checked" : ""}" data-card-id="${escapeHtml(c.id)}">
-        <span>${checked ? "✓" : "+"}</span>
-        <span>${escapeHtml(c.nameZh)}</span>
-      </button>`;
-    })
-    .join("");
-
-  grid.querySelectorAll("[data-card-id]").forEach((el) => {
-    el.addEventListener("click", () => {
-      const id = el.getAttribute("data-card-id");
-      const set = new Set(state.ownedIds);
-      if (set.has(id)) set.delete(id);
-      else set.add(id);
-      state.ownedIds = [...set];
-      saveOwnedIds(state.ownedIds);
-      updateWalletButtonLabel();
-      renderWalletPicker();
-      runCalculation();
-    });
-  });
 }
 
 function renderCodeCopyButton(code, cardId = "") {
@@ -179,19 +106,13 @@ async function runCalculation() {
     q: state.query,
     pay: state.pay,
   });
-  if (state.ownedIds.length > 0) {
-    params.set("cards", state.ownedIds.join(","));
-  }
 
   try {
     const res = await fetch(`/api/calculate?${params.toString()}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
-    const scopeText =
-      state.ownedIds.length > 0
-        ? `按你已選 ${state.ownedIds.length} 張卡`
-        : `全港 ${data.totalCards || 73} 張卡比拼`;
+    const scopeText = `全港 ${data.totalCards || 73} 張卡比拼`;
     const fxText = data.isOverseas ? " · 已扣外幣手續費" : "";
     const merchantText =
       data.matchedMerchants && data.matchedMerchants.length > 0
@@ -247,8 +168,6 @@ async function loadDealsAndCards() {
       const statBanks = document.getElementById("hero-stat-banks");
       if (statCards && cData.totalCards) statCards.textContent = String(cData.totalCards);
       if (statBanks && cData.totalBanks) statBanks.textContent = String(cData.totalBanks);
-      updateWalletButtonLabel();
-      renderWalletPicker();
     }
 
     if (promosRes.ok) {
@@ -345,34 +264,6 @@ function initInteractions() {
         .forEach((b) => b.classList.toggle("active", b === btn));
       runCalculation();
     });
-  });
-
-  const walletToggle = document.getElementById("wallet-toggle-btn");
-  const walletDrawer = document.getElementById("wallet-drawer");
-  walletToggle?.addEventListener("click", () => {
-    const isHidden = walletDrawer.hasAttribute("hidden");
-    if (isHidden) {
-      walletDrawer.removeAttribute("hidden");
-      walletToggle.setAttribute("aria-expanded", "true");
-    } else {
-      walletDrawer.setAttribute("hidden", "");
-      walletToggle.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  document
-    .getElementById("wallet-search-input")
-    ?.addEventListener("input", (e) => {
-      state.walletFilter = e.target.value || "";
-      renderWalletPicker();
-    });
-
-  document.getElementById("wallet-clear-btn")?.addEventListener("click", () => {
-    state.ownedIds = [];
-    saveOwnedIds([]);
-    updateWalletButtonLabel();
-    renderWalletPicker();
-    runCalculation();
   });
 
   document

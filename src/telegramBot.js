@@ -42,8 +42,7 @@ export function toTelegramHtml(text) {
 
 export const MAIN_REPLY_KEYBOARD = {
   keyboard: [
-    [{ text: "🔥 最新優惠" }, { text: "🎒 今日帶咩卡" }],
-    [{ text: "👛 我嘅卡" }, { text: "➕ 加／減卡" }],
+    [{ text: "🔥 最新優惠" }, { text: "🏪 商戶分類" }],
     [{ text: "💳 付款方式" }, { text: "🌟 新卡推介" }],
   ],
   resize_keyboard: true,
@@ -187,12 +186,8 @@ export class TelegramCardBot {
     }
 
     rows.push([
-      { text: "🎒 今日帶咩卡", callback_data: "carry:scene:daily" },
       { text: "💳 設定付款方式", callback_data: "pay:menu" },
-    ]);
-    rows.push([
-      { text: "➕ 揀銀行加／減卡", callback_data: "banks:list" },
-      { text: "🌟 睇卡組缺口推介", callback_data: "rec:portfolio" },
+      { text: "🌟 睇高回贈推介", callback_data: "rec:portfolio" },
     ]);
     return { inline_keyboard: rows };
   }
@@ -396,7 +391,6 @@ export class TelegramCardBot {
                   ? [[{ text: `🔗 前往申請 ${card.name.zh}`, url: detail.url }]]
                   : []),
                 [
-                  { text: "➕ 我都有呢張卡", callback_data: `addcard:${card.id}` },
                   { text: "🔥 最新優惠", callback_data: "promos:list" },
                 ],
               ],
@@ -442,16 +436,19 @@ export class TelegramCardBot {
     }
 
     if (
-      trimmed === "/carry" ||
-      trimmed === "🎒 今日帶咩卡" ||
-      trimmed === "今日帶咩卡" ||
-      trimmed === "帶咩卡"
+      trimmed === "/merchants" ||
+      trimmed === "🏪 商戶分類" ||
+      trimmed === "商戶分類" ||
+      trimmed === "店舖分類" ||
+      trimmed === "商戶" ||
+      trimmed === "店舖" ||
+      trimmed === "店鋪"
     ) {
       await this.callApi("sendMessage", {
         chat_id: chatId,
-        text: toTelegramHtml(this.bot.carryTodayMessage(userId, "daily")),
+        text: toTelegramHtml(this.bot.listMerchantsMessage()),
         parse_mode: "HTML",
-        reply_markup: this.buildCarryTodayInlineKeyboard(userId, "daily"),
+        reply_markup: MAIN_REPLY_KEYBOARD,
       });
       return;
     }
@@ -467,24 +464,6 @@ export class TelegramCardBot {
         text: toTelegramHtml(this.paymentMethodsPromptText(userId)),
         parse_mode: "HTML",
         reply_markup: this.buildPaymentMethodsInlineKeyboard(userId),
-      });
-      return;
-    }
-
-    if (
-      trimmed === "/banks" ||
-      trimmed === "➕ 加／減卡" ||
-      trimmed === "➕ 揀銀行加卡" ||
-      trimmed === "銀行" ||
-      trimmed === "加卡"
-    ) {
-      await this.callApi("sendMessage", {
-        chat_id: chatId,
-        text: toTelegramHtml(
-          "🏦 *揀銀行加／減卡*\n撳入銀行直接剔選（✅）或取消（⬜）："
-        ),
-        parse_mode: "HTML",
-        reply_markup: this.buildBanksInlineKeyboard(userId),
       });
       return;
     }
@@ -1317,14 +1296,13 @@ export class TelegramCardBot {
       : `https://t.me/${this.botUsername}`;
     const shareText = encodeURIComponent(
       activePromo
-        ? `${activePromo.headline} — ${activePromo.rewardSummary}！一撳即計你手頭邊張卡最抵：`
-        : "呢個香港信用卡回贈 Bot 好方便！埋單前打句「壽司郎 $600」即刻計晒即用最抵＋需登記回贈，仲識提今日帶咩卡："
+        ? `${activePromo.headline} — ${activePromo.rewardSummary}！一撳即計最高回贈：`
+        : "呢個香港信用卡回贈 Bot 好方便！埋單前打句「壽司郎 $600」即刻計晒最高回贈："
     );
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareTargetUrl)}&text=${shareText}`;
 
     rows.push([
       { text: "🔥 最新優惠", callback_data: "promos:list" },
-      { text: "🎒 今日帶咩卡", callback_data: "carry:scene:daily" },
       { text: "📤 分享", url: shareUrl },
     ]);
 
@@ -1882,11 +1860,9 @@ export class TelegramCardBot {
       commands: [
         { command: "start", description: "開啟信用卡回贈小助手選單" },
         { command: "promos", description: "🔥 全港最新信用卡優惠精選" },
-        { command: "banks", description: "撳掣揀銀行加／減信用卡" },
-        { command: "carry", description: "今日帶咩卡（管理入電話／隨身實體卡）" },
-        { command: "pay", description: "預先揀選你可用嘅付款方式" },
-        { command: "cards", description: "查看我目前嘅銀包卡組" },
-        { command: "recommend", description: "分析卡組缺口並推介新卡" },
+        { command: "merchants", description: "🏪 香港常用店舖名單（自動分類）" },
+        { command: "pay", description: "💳 預設付款方式（Apple Pay / 八達通等）" },
+        { command: "recommend", description: "🌟 全港熱門高回贈卡推介" },
       ],
     });
 

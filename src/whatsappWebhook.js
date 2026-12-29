@@ -458,19 +458,19 @@ export function createWhatsAppWebhookHandler({ botHandler, db, catalogue }) {
       return;
     }
 
-    // 6. Wallet view ("wa:wallet" or "我嘅卡")
+    // 6. Merchant directory ("wa:merchants" or "商戶" / "店舖")
     if (
-      actionId === "wa:wallet" ||
-      ["我嘅卡", "我的卡", "銀包", "卡組", "cards"].includes(lower)
+      actionId === "wa:merchants" ||
+      ["商戶", "店舖", "店鋪", "商店", "商戶分類", "店舖分類", "merchants"].includes(lower)
     ) {
-      const reply = botHandler.myCardsMessage(userId);
+      const reply = botHandler.listMerchantsMessage();
       await sendWhatsAppButtons(
         from,
         reply,
         [
-          { id: "wa:banks:0", title: "➕ 加／減卡" },
+          { id: "wa:promos", title: "🔥 最新優惠" },
           { id: "wa:pay", title: "💳 付款方式" },
-          { id: "wa:carry", title: "🎒 今日帶咩卡" },
+          { id: "wa:rec", title: "🌟 新卡推介" },
         ],
         cfg.accessToken,
         cfg.phoneNumberId
@@ -478,36 +478,16 @@ export function createWhatsAppWebhookHandler({ botHandler, db, catalogue }) {
       return;
     }
 
-    // 7. Carry today ("wa:carry" or "今日帶咩卡")
-    if (
-      actionId === "wa:carry" ||
-      ["今日帶咩卡", "帶咩卡", "今日帶卡"].includes(lower)
-    ) {
-      const reply = botHandler.carryTodayMessage(userId, "daily");
-      await sendWhatsAppButtons(
-        from,
-        reply,
-        [
-          { id: "wa:banks:0", title: "➕ 加／減卡" },
-          { id: "wa:pay", title: "💳 付款方式" },
-          { id: "wa:wallet", title: "👛 我嘅卡" },
-        ],
-        cfg.accessToken,
-        cfg.phoneNumberId
-      );
-      return;
-    }
-
-    // 8. Portfolio recommendation ("wa:rec")
+    // 7. Portfolio recommendation ("wa:rec")
     if (actionId === "wa:rec") {
       const reply = botHandler.portfolioRecommendMessage(userId);
       await sendWhatsAppButtons(
         from,
         reply,
         [
-          { id: "wa:banks:0", title: "➕ 加／減卡" },
-          { id: "wa:wallet", title: "👛 我嘅卡" },
-          { id: "wa:carry", title: "🎒 今日帶咩卡" },
+          { id: "wa:promos", title: "🔥 最新優惠" },
+          { id: "wa:merchants", title: "🏪 商戶分類" },
+          { id: "wa:pay", title: "💳 付款方式" },
         ],
         cfg.accessToken,
         cfg.phoneNumberId
@@ -515,16 +495,16 @@ export function createWhatsAppWebhookHandler({ botHandler, db, catalogue }) {
       return;
     }
 
-    // 8b. Latest promos ("wa:promos")
+    // 8. Latest promos ("wa:promos")
     if (actionId === "wa:promos") {
       const reply = botHandler.latestPromosMessage(userId);
       await sendWhatsAppButtons(
         from,
         reply,
         [
-          { id: "wa:banks:0", title: "➕ 加／減卡" },
-          { id: "wa:wallet", title: "👛 我嘅卡" },
-          { id: "wa:carry", title: "🎒 今日帶咩卡" },
+          { id: "wa:merchants", title: "🏪 商戶分類" },
+          { id: "wa:pay", title: "💳 付款方式" },
+          { id: "wa:rec", title: "🌟 新卡推介" },
         ],
         cfg.accessToken,
         cfg.phoneNumberId
@@ -544,8 +524,8 @@ export function createWhatsAppWebhookHandler({ botHandler, db, catalogue }) {
         reply,
         [
           { id: "wa:promos", title: "🔥 最新優惠" },
-          { id: "wa:banks:0", title: "➕ 加／減卡" },
-          { id: "wa:wallet", title: "👛 我嘅卡" },
+          { id: "wa:merchants", title: "🏪 商戶分類" },
+          { id: "wa:pay", title: "💳 付款方式" },
         ],
         cfg.accessToken,
         cfg.phoneNumberId
@@ -559,8 +539,8 @@ export function createWhatsAppWebhookHandler({ botHandler, db, catalogue }) {
       from,
       reply,
       [
-        { id: "wa:banks:0", title: "➕ 加／減卡" },
-        { id: "wa:wallet", title: "👛 我嘅卡" },
+        { id: "wa:promos", title: "🔥 最新優惠" },
+        { id: "wa:merchants", title: "🏪 商戶分類" },
         { id: "wa:pay", title: "💳 付款方式" },
       ],
       cfg.accessToken,

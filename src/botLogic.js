@@ -169,29 +169,25 @@ export class CardBotHandler {
   }
 
   helpMessage(userId) {
-    const count = this.db.getUserCardIds(userId).length;
     const totalCatalogue = this.catalogue.getAllCards().length;
     return [
       "💳 *香港信用卡回贈小助手*",
-      `收錄 ${totalCatalogue} 張卡｜你目前有 ${count} 張卡`,
+      `全港 ${totalCatalogue} 張信用卡｜打店名＋金額 1 秒即計`,
       "",
       DIVIDER,
       "🛍️ *直接輸入消費即計最抵*",
       "• `壽司郎 $600`",
+      "• `7仔 $50`",
       "• `百佳買 $400`",
-      "• `手機付款 $500`",
       "• `網購 $1500`",
       "• `日本旅行 $5000`",
       "",
       DIVIDER,
-      "📱 *快捷鍵一覽*",
+      "📱 *快捷鍵*",
       "• *🔥 最新優惠* — 每日精選全港最新信用卡著數",
       "• *🏪 商戶分類* — 睇香港常用店舖名單同自動分類",
-      "• *🎒 今日帶咩卡* — 記錄電話／隨身卡＋建議帶邊張",
-      "• *👛 我嘅卡* — 睇銀包同設定自選獎賞",
-      "• *➕ 加／減卡* — 撳銀行逐張剔選",
       "• *💳 付款方式* — 預設 Apple/Google Pay、八達通等",
-      "• *🌟 新卡推介* — 睇卡組缺口推介",
+      "• *🌟 新卡推介* — 全港熱門高回贈卡推介",
     ].join("\n");
   }
 
@@ -653,7 +649,7 @@ export class CardBotHandler {
     if (ownedCards.length === 0) {
       lines.push(
         "",
-        "⚠️ 你仲未加卡，以下係*全港最抵*推介（撳「➕ 加／減卡」儲存你嘅卡）："
+        `💡 以下係全港 *${this.catalogue.getAllCards().length}* 張卡最高回贈推介：`
       );
       const topAll = rankCardsForSpend(
         this.catalogue.getAllCards(),
@@ -832,7 +828,7 @@ export class CardBotHandler {
       "",
       omitInlineUrls
         ? "👇 直接撳下面按鈕即刻複製推薦碼／前往申請！"
-        : "💬 申請咗新卡後，撳「➕ 加／減卡」更新銀包！"
+        : "💬 直接輸入店名＋金額（例如 `7仔 $50`、`壽司郎 $600`）即計最高回贈！"
     );
 
     return {

@@ -853,4 +853,28 @@ test("HK merchant directory JSON auto-classifies stores without collision across
   }
 });
 
+test("simplified Bot and Web menus remove 今日帶咩卡 and 加／減卡 clutter", async () => {
+  const { MAIN_REPLY_KEYBOARD, TelegramCardBot } = await import("../src/telegramBot.js");
+  const { bot, db, catalogue } = createTestBot();
+  const tgBot = new TelegramCardBot({ token: "dummy", db, catalogue, botHandler: bot });
+
+  // Reply keyboard has only 2 compact rows (4 buttons): 最新優惠/商戶分類, 付款方式/新卡推介
+  const labels = MAIN_REPLY_KEYBOARD.keyboard.flat().map((b) => b.text);
+  assert.deepEqual(labels, ["🔥 最新優惠", "🏪 商戶分類", "💳 付款方式", "🌟 新卡推介"]);
+
+  const help = bot.helpMessage("u_simple");
+  assert.doesNotMatch(help, /今日帶咩卡|加／減卡/);
+  assert.match(help, /商戶分類/);
+
+  const actionKb = tgBot.buildActionInlineKeyboard([catalogue.getCardById("hsbc_red")], "u_simple", "spend");
+  const actionLabels = actionKb.inline_keyboard.flat().map((b) => b.text);
+  assert.ok(!actionLabels.some((t) => t.includes("今日帶咩卡")));
+
+  const indexHtml = fs.readFileSync(path.resolve(process.cwd(), "public/index.html"), "utf8");
+  assert.doesNotMatch(indexHtml, /wallet-toggle-btn|wallet-drawer|今日帶咩卡/);
+
+  db.close();
+});
+
+
 

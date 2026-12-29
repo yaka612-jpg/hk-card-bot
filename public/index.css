@@ -308,21 +308,6 @@ a {
   margin-right: 4px;
 }
 
-.wallet-toggle-btn {
-  font-size: 0.78rem;
-  color: var(--metal-champagne);
-  background: transparent;
-  border: 1px solid hsla(37, 30%, 71%, 0.35);
-  border-radius: var(--radius-sm);
-  padding: 5px 11px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.wallet-toggle-btn:hover {
-  background: var(--metal-champagne-bg);
-}
-
 /* Hero Titanium Artwork Plate */
 .hero-visual-frame {
   position: relative;
@@ -374,66 +359,6 @@ a {
 .stat-desc {
   font-size: 0.72rem;
   color: var(--text-secondary);
-}
-
-/* Collapsible Wallet Picker */
-.wallet-drawer {
-  margin-top: 14px;
-  padding: 16px;
-  background: var(--bg-obsidian);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-}
-
-.wallet-drawer[hidden] {
-  display: none;
-}
-
-.wallet-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.wallet-search {
-  background: var(--bg-slate);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  padding: 7px 11px;
-  color: var(--text-primary);
-  font-size: 0.82rem;
-  width: 210px;
-}
-
-.wallet-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 7px;
-  max-height: 230px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.wallet-card-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-carbon);
-  font-size: 0.79rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-  user-select: none;
-}
-
-.wallet-card-check.checked {
-  border-color: var(--metal-champagne);
-  color: var(--text-primary);
-  background: var(--metal-champagne-bg);
 }
 
 /* Results Section */
