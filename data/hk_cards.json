@@ -1423,19 +1423,6 @@
       "rules": [
         {
           "categories": [
-            "online",
-            "dining",
-            "travel",
-            "local_retail"
-          ],
-          "rate": 0.05,
-          "requires_registration": true,
-          "action": "需先登記",
-          "valid_until": "2026-12-29",
-          "note": "自選類別簽賬額外 5% 回贈"
-        },
-        {
-          "categories": [
             "online"
           ],
           "rate": 0.054,

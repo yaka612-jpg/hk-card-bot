@@ -714,3 +714,78 @@ test("updated HK merchant aliases, HSBC Red overseas 8% rule, and Deliveroo remo
 
   db.close();
 });
+
+test("AI promo patch guardrails reject same-day, overly broad, and dominated overlapping rules", async () => {
+  const { filterVerifiedPatches, applyVerifiedPatches } = await import(
+    "../src/updatePromos.js"
+  );
+  const mockData = {
+    cards: [
+      {
+        id: "dbs_live_fresh",
+        name: { zh: "DBS Live Fresh 信用卡" },
+        rules: [{ categories: ["online"], rate: 0.054, monthly_cap_spend: 3000 }],
+      },
+    ],
+  };
+  const today = "2026-12-29";
+  const patches = [
+    // 1. Rejected: valid_until equals today
+    {
+      card_id: "dbs_live_fresh",
+      rule: { categories: ["dining"], rate: 0.05, valid_until: today, note: "today expiry" },
+    },
+    // 2. Rejected: overly broad (>2 categories) without merchants or cap
+    {
+      card_id: "dbs_live_fresh",
+      rule: {
+        categories: ["online", "dining", "travel"],
+        rate: 0.06,
+        valid_until: "2027-02-28",
+        note: "too broad",
+      },
+    },
+    // 3. Rejected: overlaps existing online 5.4% with lower 5% rate
+    {
+      card_id: "dbs_live_fresh",
+      rule: {
+        categories: ["online"],
+        rate: 0.05,
+        monthly_cap_spend: 3000,
+        valid_until: "2027-02-28",
+        note: "duplicate lower rate",
+      },
+    },
+    // 4. Accepted: future expiry, specific merchant, valid rate
+    {
+      card_id: "dbs_live_fresh",
+      rule: {
+        categories: ["travel"],
+        merchants: ["國泰"],
+        rate: 0.08,
+        monthly_cap_spend: 5000,
+        requires_registration: true,
+        valid_until: "2027-01-31",
+        note: "限時國泰機票 8%",
+      },
+    },
+  ];
+
+  const { accepted, rejected } = filterVerifiedPatches(mockData, patches, today);
+  assert.equal(accepted.length, 1);
+  assert.equal(accepted[0].rule.note, "限時國泰機票 8%");
+  assert.equal(rejected.length, 3);
+  assert.deepEqual(
+    rejected.map((r) => r.reason),
+    [
+      "missing_or_non_future_valid_until",
+      "overly_broad_uncapped_rule",
+      "overlaps_existing_equal_or_higher_rule",
+    ]
+  );
+
+  const applied = applyVerifiedPatches(mockData, patches, today);
+  assert.equal(applied, 1);
+  assert.equal(mockData.cards[0].rules.length, 2);
+});
+

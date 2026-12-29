@@ -49,11 +49,15 @@ function buildPromoPrompt(cards, feedItems, todayHkt) {
 
   return [
     `Today (HKT) is ${todayHkt}.`,
-    "You are updating a Hong Kong credit card rebate JSON database.",
-    "Given the latest HK credit card promo headlines below, output ONLY a JSON array of high-confidence promotional rule additions or updates for existing cards.",
-    "If no headline clearly specifies a concrete rebate rate change or new limited-time rebate rule for an existing card, output [].",
+    "You are auditing Hong Kong credit card promo headlines to spot NEW limited-time rebate rules for existing cards.",
+    "Output ONLY a JSON array of high-confidence NEW limited-time promotional rules.",
+    "If no headline explicitly states a concrete rebate rate, eligible category/merchant, AND an explicit future end date after today, output [].",
     'Each element MUST follow: {"card_id":"<existing id>","rule":{"categories":["dining"|"online"|"supermarket"|"overseas"|"travel"|"mobile_pay"|"entertainment"|"transport"|"local_retail"],"merchants":[],"rate":0.05,"monthly_cap_spend":10000,"requires_registration":true,"action":"需登記...","valid_until":"YYYY-MM-DD","note":"繁體中文簡短說明"}}',
-    "Rules: rate must be a decimal between 0.004 and 0.25. Do NOT invent unverified rates. Return raw JSON array only.",
+    "Strict rules:",
+    "- rate must be a decimal between 0.004 and 0.25. Do NOT invent unverified rates, caps, or categories.",
+    "- valid_until MUST be strictly AFTER today (" + todayHkt + ") and stated in the headline/summary.",
+    "- Skip evergreen card features (e.g. DBS Live Fresh 5%/5.4% online, HSBC Red 4%/8%) that cards already offer.",
+    "- Return raw JSON array only.",
     "",
     "Existing card IDs:",
     cardIndex,
@@ -206,40 +210,124 @@ async function fetchAiPromoPatches(cards, feedItems, todayHkt) {
   return { provider: null, patches: [] };
 }
 
-function applyVerifiedPatches(data, patches, todayHkt) {
-  const cardMap = new Map((data.cards || []).map((c) => [c.id, c]));
-  let applied = 0;
+const VALID_CATEGORIES = new Set([
+  "dining",
+  "online",
+  "supermarket",
+  "overseas",
+  "travel",
+  "mobile_pay",
+  "entertainment",
+  "transport",
+  "medical",
+  "fitness",
+  "local_retail",
+]);
 
-  for (const patch of patches) {
+export function filterVerifiedPatches(data, patches, todayHkt) {
+  const cardMap = new Map((data.cards || []).map((c) => [c.id, c]));
+  const accepted = [];
+  const rejected = [];
+
+  for (const patch of Array.isArray(patches) ? patches : []) {
     const card = cardMap.get(patch?.card_id);
     const r = patch?.rule;
-    if (!card || !r) continue;
-    if (typeof r.rate !== "number" || r.rate <= 0 || r.rate > 0.25) continue;
-    if (r.valid_until && String(r.valid_until) < todayHkt) continue;
-    const hasCats = Array.isArray(r.categories) && r.categories.length > 0;
-    const hasMerchants = Array.isArray(r.merchants) && r.merchants.length > 0;
-    if (!hasCats && !hasMerchants) continue;
-    if (!r.note || typeof r.note !== "string") continue;
+    const reject = (reason) => rejected.push({ card_id: patch?.card_id || null, reason, patch });
 
-    // Avoid duplicate rule with identical note/rate
-    const exists = (card.rules || []).some(
-      (ex) => ex.rate === r.rate && ex.note === r.note
+    if (!card || !r) {
+      reject("missing_card_or_rule");
+      continue;
+    }
+    if (typeof r.rate !== "number" || Number.isNaN(r.rate) || r.rate <= 0.004 || r.rate > 0.25) {
+      reject("invalid_rate");
+      continue;
+    }
+    // Require an explicit strictly-future valid_until (blocks AI defaulting to today's date)
+    if (!r.valid_until || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.valid_until)) || String(r.valid_until) <= todayHkt) {
+      reject("missing_or_non_future_valid_until");
+      continue;
+    }
+    const cleanCats = Array.isArray(r.categories)
+      ? r.categories.filter((c) => VALID_CATEGORIES.has(c))
+      : [];
+    const cleanMerchants = Array.isArray(r.merchants)
+      ? r.merchants.map((m) => String(m || "").trim()).filter(Boolean)
+      : [];
+    const hasCats = cleanCats.length > 0;
+    const hasMerchants = cleanMerchants.length > 0;
+    if (!hasCats && !hasMerchants) {
+      reject("missing_categories_and_merchants");
+      continue;
+    }
+    if (!r.note || typeof r.note !== "string" || !r.note.trim()) {
+      reject("missing_note");
+      continue;
+    }
+    // Reject overly broad category rules (>2 categories) when not narrowed by merchants or a monthly cap
+    const hasCap = Number(r.monthly_cap_spend) > 0;
+    if (!hasMerchants && cleanCats.length > 2 && !hasCap) {
+      reject("overly_broad_uncapped_rule");
+      continue;
+    }
+    // Reject duplicate notes or overlapping category-only rules dominated by an existing card rule
+    const existingRules = Array.isArray(card.rules) ? card.rules : [];
+    const isDuplicate = existingRules.some(
+      (ex) => ex.rate === r.rate && ex.note === r.note.trim()
     );
-    if (exists) continue;
+    if (isDuplicate) {
+      reject("duplicate_rule");
+      continue;
+    }
+    const isDominatedOverlap =
+      !hasMerchants &&
+      hasCats &&
+      existingRules.some(
+        (ex) =>
+          (!Array.isArray(ex.merchants) || ex.merchants.length === 0) &&
+          Array.isArray(ex.categories) &&
+          ex.categories.some((c) => cleanCats.includes(c)) &&
+          Number(ex.rate) >= r.rate
+      );
+    if (isDominatedOverlap) {
+      reject("overlaps_existing_equal_or_higher_rule");
+      continue;
+    }
 
-    card.rules = card.rules || [];
-    card.rules.unshift({
-      categories: hasCats ? r.categories : [],
-      ...(hasMerchants ? { merchants: r.merchants } : {}),
-      rate: r.rate,
-      ...(r.monthly_cap_spend ? { monthly_cap_spend: Number(r.monthly_cap_spend) } : {}),
-      ...(r.min_monthly_spend ? { min_monthly_spend: Number(r.min_monthly_spend) } : {}),
-      ...(r.min_single_spend ? { min_single_spend: Number(r.min_single_spend) } : {}),
-      requires_registration: Boolean(r.requires_registration),
-      ...(r.action ? { action: String(r.action) } : {}),
-      ...(r.valid_until ? { valid_until: String(r.valid_until) } : {}),
-      note: String(r.note),
+    accepted.push({
+      card_id: card.id,
+      card_name: card.name?.zh || card.id,
+      rule: {
+        categories: cleanCats,
+        ...(hasMerchants ? { merchants: cleanMerchants } : {}),
+        rate: r.rate,
+        ...(hasCap ? { monthly_cap_spend: Number(r.monthly_cap_spend) } : {}),
+        ...(Number(r.min_monthly_spend) > 0
+          ? { min_monthly_spend: Number(r.min_monthly_spend) }
+          : {}),
+        ...(Number(r.min_single_spend) > 0
+          ? { min_single_spend: Number(r.min_single_spend) }
+          : {}),
+        requires_registration: Boolean(r.requires_registration),
+        ...(r.action ? { action: String(r.action).trim() } : {}),
+        valid_until: String(r.valid_until),
+        note: r.note.trim(),
+      },
     });
+  }
+
+  return { accepted, rejected };
+}
+
+export function applyVerifiedPatches(data, patches, todayHkt) {
+  const cardMap = new Map((data.cards || []).map((c) => [c.id, c]));
+  const { accepted } = filterVerifiedPatches(data, patches, todayHkt);
+  let applied = 0;
+
+  for (const item of accepted) {
+    const card = cardMap.get(item.card_id);
+    if (!card) continue;
+    card.rules = card.rules || [];
+    card.rules.unshift(item.rule);
     applied += 1;
   }
 
@@ -268,6 +356,9 @@ export async function runDailyUpdate() {
   );
 
   let aiPatchesApplied = 0;
+  let suggestedCardPatches = [];
+  let aiPatchesRejected = 0;
+  const autoApply = process.env.AUTO_APPLY_AI_PATCHES === "true";
 
   try {
     const aiFeedItems =
@@ -280,10 +371,20 @@ export async function runDailyUpdate() {
         : feedItems.slice(0, 10);
     const { provider, patches } = await fetchAiPromoPatches(data.cards, aiFeedItems, todayHkt);
     if (provider) {
-      aiPatchesApplied = applyVerifiedPatches(data, patches, todayHkt);
+      const { accepted, rejected } = filterVerifiedPatches(data, patches, todayHkt);
+      aiPatchesRejected = rejected.length;
+      suggestedCardPatches = accepted;
+      if (autoApply) {
+        aiPatchesApplied = applyVerifiedPatches(data, patches, todayHkt);
+      }
       console.log(
-        `[updatePromos] AI (${provider}) returned ${patches.length} patch(es), applied: ${aiPatchesApplied}`
+        `[updatePromos] AI (${provider}) returned ${patches.length} patch(es), passed guardrails: ${accepted.length}, rejected: ${rejected.length}, applied: ${aiPatchesApplied} (mode: ${autoApply ? "auto-apply" : "review-only"})`
       );
+      if (rejected.length > 0) {
+        console.log(
+          `[updatePromos] Guardrail rejections: ${rejected.map((x) => `${x.card_id}:${x.reason}`).join(", ")}`
+        );
+      }
     } else {
       console.log("[updatePromos] No AI API key set; deterministic promo distillation completed.");
     }
@@ -302,7 +403,10 @@ export async function runDailyUpdate() {
       {
         checked_at_hkt: nowHkt,
         expired_rules_pruned: expiredRemoved,
+        ai_mode: autoApply ? "auto-apply" : "review-only",
         ai_patches_applied: aiPatchesApplied,
+        ai_patches_rejected: aiPatchesRejected,
+        suggested_card_patches: suggestedCardPatches,
         feeds_fetched: feedItems.length,
         distilled_promos: distilledRes.promos.map((p) => {
           const social = formatSocialTrafficCopy(p);
