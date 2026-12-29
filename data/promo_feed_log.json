@@ -1,5 +1,5 @@
 {
-  "checked_at_hkt": "2026-12-29T08:43:24.216+08:00",
+  "checked_at_hkt": "2026-12-29T20:19:18.250+08:00",
   "expired_rules_pruned": 0,
   "ai_patches_applied": 0,
   "feeds_fetched": 32,
@@ -57,6 +57,19 @@
       "whatsapp_copy": "*【永安旅遊推廣碼】機票 / 酒店 / 自由行套票最新折扣 (包含信用卡推廣碼)*\n💰 著數：減 $1800 · 滿$50000 · 85折（最高減$600） · 滿$1800\n📝 重點：需輸入優惠碼\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_5d8bc8a01c\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
     },
     {
+      "id": "p_d9211ea2b5",
+      "headline": "【HSBC信用卡美心MX優惠】訂購美心MX盆菜低至58折！",
+      "reward_summary": "訂購美心MX盆菜低至58折",
+      "condition_summary": "優惠碼「HSBCPULSE」",
+      "valid_until": "2027-01-31",
+      "card_id": "hsbc_pulse",
+      "sample_query": "出街食飯 $800",
+      "source": "FlyForMiles (小斯)",
+      "source_url": "https://flyformiles.hk/117173/%e3%80%90hsbc%e4%bf%a1%e7%94%a8%e5%8d%a1%e7%be%8e%e5%bf%83mx%e5%84%aa%e6%83%a0%e3%80%91%e8%a8%82%e8%b3%bc%e7%be%8e%e5%bf%83mx%e7%9b%86%e8%8f%9c%e4%bd%8e%e8%87%b358%e6%8a%98%ef%bc%81",
+      "threads_copy": "🔥 【HSBC信用卡美心MX優惠】訂購美心MX盆菜低至58折！\n💰 著數：訂購美心MX盆菜低至58折\n📝 留意：優惠碼「HSBCPULSE」（至 2027-01-31）\n平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「出街食飯 $800」1秒計晒即用最抵：\n👉 https://t.me/hk_rebate_2026_bot?start=deal_p_d9211ea2b5\n📢 每日精簡著數 Channel：https://t.me/hk_rebate_deals",
+      "whatsapp_copy": "*【HSBC信用卡美心MX優惠】訂購美心MX盆菜低至58折！*\n💰 著數：訂購美心MX盆菜低至58折\n📝 重點：優惠碼「HSBCPULSE」（至 2027-01-31）\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_d9211ea2b5\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
+    },
+    {
       "id": "p_fbad32cfa2",
       "headline": "【Citi 信用卡】大灣區航空x Citi卡85折機票優惠！涵蓋東京、大阪等12航點來回福岡連稅最平2千起",
       "reward_summary": "大灣區航空x Citi卡85折機票優惠",
@@ -94,19 +107,6 @@
       "source_url": "https://www.runhotel.hk/yamm-the-mira-hong-kong-buffet/",
       "threads_copy": "🔥 【美麗華酒店自助餐優惠】Yamm 自助午餐及晚餐齊齊買一送一！午餐人均 HK$299、晚餐人均 HK$491…\n💰 著數：Yamm 自助午餐及晚餐齊齊買一送一\n📝 留意：需輸入優惠碼（至 2027-01-31）\n平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「出街食飯 $800」1秒計晒即用最抵：\n👉 https://t.me/hk_rebate_2026_bot?start=deal_p_04d0d025fb\n📢 每日精簡著數 Channel：https://t.me/hk_rebate_deals",
       "whatsapp_copy": "*【美麗華酒店自助餐優惠】Yamm 自助午餐及晚餐齊齊買一送一！午餐人均 HK$299、晚餐人均 HK$491…*\n💰 著數：Yamm 自助午餐及晚餐齊齊買一送一\n📝 重點：需輸入優惠碼（至 2027-01-31）\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_04d0d025fb\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
-    },
-    {
-      "id": "p_007951cf1c",
-      "headline": "【信用卡精選】國泰航空限時機票優惠！指定信用卡減高達$800 全線航點任揀",
-      "reward_summary": "指定信用卡減高達$800 全線航點任揀",
-      "condition_summary": "需輸入優惠碼",
-      "valid_until": null,
-      "card_id": null,
-      "sample_query": "買機票訂酒店 $3000",
-      "source": "香港媒體優惠雷達",
-      "source_url": "https://news.google.com/rss/articles/CBMitwNBVV95cUxPMDJtanB4UGwyYTVHZXRfU3F0N0wxOGFjZWItelFJaldlUVBmNGcxelZYdll5UUd2NExzNkpJWFpDZVdkallFMHhjRzdvZzdoU3k3UWs5V0JUbTlNVXM1SEZzb3RmR1p6X2tpN0tOZ0R3d1JHdk5UcDlSd0RxbjFoMi1JUXI2TklfLWItaW85V1hxNjNlcmJON3lMZXEzdHhsNFU3aWFTNzU1cnYtV082S0J2RDNzUEhYVmtJMjhWSDFNVW5MUVN3VTg3MWMyYWpETDZ0dXhFSXRyRmx5eE1YWGRSWGhpZHROU25MVS1DcVpfT3EzZlB6Zm5lT1cyTURnc0JaNEJld3FJSmc2bXAyZFJtUjRZVHl2ZXlVTXhkS0MzNVM3SnI3cEw5RVVHT2p6OW1faUprOTRFYzhnWEZ4MGxyaXdKZl8xME1oQ2xEdWIyVFVXZUZnb0xwY0lLVHNwaHVQWW5kRlFJUHlpR3FpQThDT044blV6cXFiU2ZrTVUxMHNoQUhxVy1ha09ERnZCM0thVkpUVWhaSUFMMHlHQXFBQ1dRclpXODNCUFdvN0Q0Vkt6SzBr?oc=5",
-      "threads_copy": "🔥 【信用卡精選】國泰航空限時機票優惠！指定信用卡減高達$800 全線航點任揀\n💰 著數：指定信用卡減高達$800 全線航點任揀\n📝 留意：需輸入優惠碼\n平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「買機票訂酒店 $3000」1秒計晒即用最抵：\n👉 https://t.me/hk_rebate_2026_bot?start=deal_p_007951cf1c\n📢 每日精簡著數 Channel：https://t.me/hk_rebate_deals",
-      "whatsapp_copy": "*【信用卡精選】國泰航空限時機票優惠！指定信用卡減高達$800 全線航點任揀*\n💰 著數：指定信用卡減高達$800 全線航點任揀\n📝 重點：需輸入優惠碼\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_007951cf1c\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
     }
   ]
 }
