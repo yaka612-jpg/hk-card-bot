@@ -418,32 +418,47 @@ function detectScenarioFromText(text) {
   // Strip gift-voucher mentions ("超市禮券") before detecting supermarket spend
   const cleaned = String(text).replace(/(?:超市|百佳|惠康)(?:現金)?禮券/g, "");
 
-  if (/7-eleven|7仔|便利店/i.test(cleaned)) {
+  if (/7-eleven|7-11|7仔|ok便利店|circle\s*k|便利店/i.test(cleaned)) {
     return { category: "supermarket", sampleQuery: "7-Eleven $100" };
   }
   if (/壽司郎|sushiro/i.test(cleaned)) {
     return { category: "dining", sampleQuery: "壽司郎 $600" };
   }
+  if (/譚仔|三哥|tamjai|samgor/i.test(cleaned)) {
+    return { category: "dining", sampleQuery: "譚仔 $100" };
+  }
+  if (/麥當勞|m記|麥記|mcdonald/i.test(cleaned)) {
+    return { category: "dining", sampleQuery: "麥當勞 $100" };
+  }
   // Check buffet / afternoon tea / dining BEFORE generic "酒店" so hotel buffets map to dining
-  if (/自助餐|自助晚餐|自助午餐|下午茶|餐飲|餐廳|食飯|美心|starbucks/i.test(cleaned)) {
+  if (/自助餐|自助晚餐|自助午餐|下午茶|餐飲|餐廳|食飯|美心|大家樂|大快活|starbucks|星巴克|foodpanda|keeta|外賣/i.test(cleaned)) {
     return { category: "dining", sampleQuery: "出街食飯 $800" };
   }
-  if (/機票|航空|國泰|大灣區航空|hk\s*express|trip\.com|永安|booking|agoda|klook|kkday|酒店/i.test(cleaned)) {
+  if (/機票|航空|國泰|大灣區航空|香港航空|hk\s*express|trip\.com|攜程|永安|booking|agoda|expedia|klook|kkday|高鐵|酒店/i.test(cleaned)) {
     return { category: "travel", sampleQuery: "買機票訂酒店 $3000" };
   }
-  if (/日本|東京|大阪|福岡|日元|日圓/i.test(cleaned)) {
+  if (/olive\s*young|tmoney|t-money|韓國|首爾|釜山/i.test(cleaned)) {
+    return { category: "overseas", sampleQuery: "韓國OLIVE YOUNG $500" };
+  }
+  if (/日本|東京|大阪|福岡|北海道|familymart|suica|日元|日圓/i.test(cleaned)) {
     return { category: "overseas", sampleQuery: "日本旅行 $5000" };
   }
-  if (/網購|網上簽賬|網上娛樂|hktvmall|淘寶|amazon/i.test(cleaned)) {
+  if (/台灣|台北|泰國|曼谷|新加坡|澳洲|內地|大陸|深圳|澳門|山姆/i.test(cleaned)) {
+    return { category: "overseas", sampleQuery: "海外簽賬 $3000" };
+  }
+  if (/網購|網上簽賬|網上娛樂|hktvmall|淘寶|天貓|amazon|友和|apple\s*store|iphone/i.test(cleaned)) {
     return { category: "online", sampleQuery: "網購 $1500" };
   }
-  if (/百佳|惠康|一田|超市|超級市場|AEON\s*超市|屈臣氏|萬寧/i.test(cleaned)) {
+  if (/百佳|惠康|一田|donki|don\s*don\s*donki|超市|超級市場|aeon\s*超市|屈臣氏|萬寧|759|阿信屋|松本清/i.test(cleaned)) {
     return { category: "supermarket", sampleQuery: "百佳買 $500" };
+  }
+  if (/豐澤|蘇寧|百老匯電器|電器/i.test(cleaned)) {
+    return { category: "local_retail", sampleQuery: "豐澤買嘢 $3000" };
   }
   if (/apple\s*pay|google\s*pay|手機簽賬|流動支付/i.test(cleaned)) {
     return { category: "mobile_pay", sampleQuery: "手機付款 $500" };
   }
-  if (/利園|商場|海港城|時代廣場|崇光|sogo|百貨/i.test(cleaned)) {
+  if (/利園|商場|海港城|時代廣場|崇光|sogo|k11|又一城|朗豪坊|新城市廣場|太古城|百貨|ikea|宜家|uniqlo|muji/i.test(cleaned)) {
     return { category: "local_retail", sampleQuery: "商場買嘢 $2000" };
   }
   return null;

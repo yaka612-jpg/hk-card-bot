@@ -48,11 +48,42 @@
             "cosme",
             "3coins",
             "迪卡儂",
-            "絲芙蘭"
+            "絲芙蘭",
+            "tamjai",
+            "samgor",
+            "taito station",
+            "cosme store"
           ],
           "rate": 0.08,
           "monthly_cap_spend": 1250,
           "note": "指定本地商戶（壽司郎、譚仔/三哥、Bakehouse、Decathlon、NAMCO、TAITO、Sephora、@cosme、3COINS）每月首 $1,250 享 8%，其後 0.4%；只限實體店刷卡／Apple Pay／Google Pay，不包括 AlipayHK／微信支付、百貨公司專櫃及 outlet",
+          "payment_methods": [
+            "contactless",
+            "apple_pay",
+            "google_pay"
+          ],
+          "exclude_payment_methods": [
+            "alipay",
+            "wechat_pay"
+          ]
+        },
+        {
+          "categories": [
+            "overseas"
+          ],
+          "merchants": [
+            "familymart",
+            "全家",
+            "suica",
+            "西瓜卡",
+            "olive young",
+            "tmoney",
+            "t-money",
+            "mobile tmoney"
+          ],
+          "rate": 0.08,
+          "monthly_cap_spend": 1250,
+          "note": "指定海外商戶（日本FamilyMart、Suica、南韓OLIVE YOUNG、Mobile Tmoney）與本地指定商戶共用每月首 $1,250 享 8%（未扣 1.95% 外幣手續費）；名單按 2026-07-15 更新",
           "payment_methods": [
             "contactless",
             "apple_pay",
@@ -229,7 +260,15 @@
             "agoda",
             "trip.com",
             "expedia",
-            "國泰"
+            "國泰",
+            "星巴克",
+            "mtr",
+            "kmb",
+            "citybus",
+            "城巴",
+            "airport express",
+            "機場快綫",
+            "cathay"
           ],
           "rate": 0.05,
           "miles_rate": 2,
@@ -307,7 +346,18 @@
             "wechat",
             "alipay",
             "美團",
-            "山姆"
+            "山姆",
+            "廣州",
+            "珠海",
+            "山姆會員",
+            "sam's club",
+            "costco",
+            "開市客",
+            "盒馬",
+            "大眾點評",
+            "dianping",
+            "alipayhk",
+            "wechat pay"
           ],
           "rate": 0.044,
           "monthly_cap_spend": 8333,
@@ -587,7 +637,13 @@
             "kfc",
             "pizza hut",
             "starbucks",
-            "東海堂"
+            "東海堂",
+            "星巴克",
+            "肯德基",
+            "必勝客",
+            "美心西餅",
+            "美心皇宮",
+            "maxim"
           ],
           "rate": 0.02,
           "note": "yuu 特約餐飲商戶享 4X 積分（等值 2%）"
@@ -604,7 +660,11 @@
             "7-eleven",
             "7-11",
             "ikea",
-            "宜家"
+            "宜家",
+            "wellcome",
+            "marketplace",
+            "mannings",
+            "7仔"
           ],
           "rate": 0.015,
           "note": "yuu 特約零售商戶享 3X 積分（等值 1.5%），指定日子更有 92 折"
@@ -667,9 +727,20 @@
             "netflix",
             "spotify",
             "disney+",
-            "deliveroo",
             "foodpanda",
-            "decathlon"
+            "decathlon",
+            "parknshop",
+            "百佳網店",
+            "circle k",
+            "circle-k",
+            "watsons",
+            "don don donki",
+            "驚安",
+            "mcdonald",
+            "m記",
+            "麥記",
+            "迪卡儂",
+            "hktv"
           ],
           "rate": 0.05,
           "monthly_cap_spend": 5000,
@@ -1132,7 +1203,8 @@
             "klook",
             "kkday",
             "agoda",
-            "expedia"
+            "expedia",
+            "club shopping"
           ],
           "rate": 0.04,
           "note": "指定商戶（HKT/csl/網上行/The Club 等）4% Club 積分回贈"
@@ -1235,7 +1307,17 @@
             "pure",
             "nike",
             "adidas",
-            "decathlon"
+            "decathlon",
+            "盈健",
+            "卓健",
+            "anytime fitness",
+            "fitness first",
+            "go24",
+            "lululemon",
+            "asics",
+            "new balance",
+            "馬拉松",
+            "迪卡儂"
           ],
           "rate": 0.05,
           "monthly_cap_spend": 8000,
@@ -1391,7 +1473,12 @@
             "fusion",
             "taste",
             "屈臣氏",
-            "豐澤"
+            "豐澤",
+            "parknshop",
+            "百佳網店",
+            "watsons",
+            "屈臣氏網店",
+            "fortress"
           ],
           "rate": 0.08,
           "note": "逢每月 2、12、22 號於百佳門市／網店買滿指定金額享 92 折（變相 8% 折扣）"
@@ -1563,7 +1650,16 @@
             "ikea",
             "starbucks",
             "pacific coffee",
-            "麥當勞"
+            "麥當勞",
+            "優衣庫",
+            "宜家",
+            "星巴克",
+            "m記",
+            "麥記",
+            "mcdonald",
+            "cinema city",
+            "嘉禾",
+            "影藝"
           ],
           "rate": 0.1,
           "monthly_cap_spend": 1562,
@@ -1679,7 +1775,12 @@
             "澳門",
             "雲閃付",
             "wechat",
-            "alipay"
+            "alipay",
+            "廣州",
+            "珠海",
+            "alipayhk",
+            "wechat pay",
+            "unionpay"
           ],
           "rate": 0.04,
           "monthly_cap_spend": 2500,
@@ -1804,7 +1905,9 @@
           "merchants": [
             "aeon",
             "吉之島",
-            "living plaza"
+            "living plaza",
+            "daiso",
+            "mono mono"
           ],
           "rate": 0.05,
           "note": "每月 2 號及 20 號 AEON 感謝日享 95 折（變相 5% 折扣）"
@@ -1971,7 +2074,21 @@
             "759",
             "hktvmall",
             "萬寧",
-            "屈臣氏"
+            "屈臣氏",
+            "parknshop",
+            "wellcome",
+            "marketplace",
+            "fusion",
+            "taste",
+            "don don donki",
+            "驚安",
+            "阿信屋",
+            "吉之島",
+            "mannings",
+            "watsons",
+            "一田",
+            "yata",
+            "u購"
           ],
           "rate": 0.03,
           "note": "全港超級市場簽賬高達 3% 無上限現金回贈（視乎活期存款要求）"
@@ -2097,7 +2214,17 @@
             "xbox",
             "netflix",
             "spotify",
-            "演唱會"
+            "演唱會",
+            "cinema city",
+            "嘉禾",
+            "影藝",
+            "ocean park",
+            "disneyland",
+            "youtube premium",
+            "apple music",
+            "ps5",
+            "switch",
+            "concert"
           ],
           "rate": 0.054,
           "monthly_cap_spend": 4000,
@@ -2397,7 +2524,18 @@
             "泊車",
             "停車場",
             "隧道",
-            "易通行"
+            "易通行",
+            "caltex",
+            "sinopec",
+            "中石油",
+            "petrochina",
+            "tesla",
+            "supercharger",
+            "shell recharge",
+            "etoll",
+            "hketoll",
+            "威信",
+            "wilson parking"
           ],
           "rate": 0.08,
           "monthly_cap_spend": 3750,
@@ -2455,7 +2593,10 @@
             "松本清",
             "matsumoto",
             "donki",
-            "tokyo lifestyle"
+            "tokyo lifestyle",
+            "matsumoto kiyoshi",
+            "don don donki",
+            "驚安"
           ],
           "rate": 0.03,
           "note": "指定商戶 3% 回贈"
@@ -2837,7 +2978,16 @@
             "gu",
             "ikea",
             "starbucks",
-            "麥當勞"
+            "麥當勞",
+            "優衣庫",
+            "宜家",
+            "星巴克",
+            "m記",
+            "麥記",
+            "mcdonald",
+            "cinema city",
+            "嘉禾",
+            "影藝"
           ],
           "rate": 0.08,
           "monthly_cap_spend": 1973,
@@ -3297,7 +3447,12 @@
             "小巴",
             "渡輪",
             "搭車",
-            "八達通"
+            "八達通",
+            "mtr",
+            "kmb",
+            "citybus",
+            "天星小輪",
+            "輕鐵"
           ],
           "rate": 0.15,
           "monthly_cap_spend": 2000,
@@ -3315,7 +3470,11 @@
             "隧道",
             "易通行",
             "泊車",
-            "停車場"
+            "停車場",
+            "etoll",
+            "hketoll",
+            "威信",
+            "wilson parking"
           ],
           "rate": 0.05,
           "min_monthly_spend": 3500,

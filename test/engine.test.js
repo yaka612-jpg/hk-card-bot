@@ -681,7 +681,36 @@ test("all 73 cards use real official HK bank URLs, and MGM referral codes + bank
   }
 });
 
+test("updated HK merchant aliases, HSBC Red overseas 8% rule, and Deliveroo removal work", () => {
+  const { catalogue, db } = createTestBot();
+  const pick = (ids) => ids.map((id) => catalogue.getCardById(id)).filter(Boolean);
 
+  // Category detection for common HK stores
+  assert.ok(_parse("7仔買嘢 $50").categories.includes("supermarket"));
+  assert.ok(_parse("ParknShop $300").categories.includes("supermarket"));
+  assert.ok(_parse("萬寧買口罩 $200").categories.includes("supermarket"));
+  assert.ok(_parse("M記食早餐 $45").categories.includes("dining"));
+  assert.ok(_parse("Keeta叫外賣 $120").categories.includes("dining"));
+  assert.ok(_parse("搭Citybus $20").categories.includes("transport"));
+  assert.ok(_parse("Caltex入油 $500").categories.includes("transport"));
+  assert.ok(_parse("OLIVE YOUNG $500").isOverseas);
 
+  // Card merchant alias matching
+  const { ready: redOy } = _split(pick(["hsbc_red"]), _parse("OLIVE YOUNG $500"));
+  assert.equal(redOy[0].grossRate, 0.08);
+  assert.equal(redOy[0].fxFeeRate, 0.0195);
 
+  const { ready: scM } = _split(pick(["sc_smart"]), _parse("M記 $100"));
+  assert.equal(scM[0].grossRate, 0.05);
 
+  const { ready: enjoy7 } = _split(pick(["hangseng_enjoy"]), _parse("7仔 $50"));
+  assert.equal(enjoy7[0].grossRate, 0.015);
+
+  // Deliveroo exited HK in April 2025 so should not remain in SC Smart merchant list
+  const scSmart = catalogue.getCardById("sc_smart");
+  assert.ok(
+    !scSmart.rules.some((r) => (r.merchants || []).some((m) => /deliveroo/i.test(m)))
+  );
+
+  db.close();
+});
