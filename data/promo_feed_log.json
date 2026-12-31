@@ -1,5 +1,5 @@
 {
-  "checked_at_hkt": "2026-12-30T08:23:56.497+08:00",
+  "checked_at_hkt": "2026-12-31T08:24:26.401+08:00",
   "expired_rules_pruned": 0,
   "ai_mode": "review-only",
   "ai_patches_applied": 0,
@@ -34,19 +34,6 @@
       "whatsapp_copy": "*【滙豐Mastercard優惠】特選客戶優惠！專有簽賬獎賞高達$850「獎賞錢」！聖誕新年簽賬首選！*\n💰 著數：專有簽賬獎賞高達$850「獎賞錢」\n📝 重點：特選客戶 · 需先登記 · 簽滿 $80,000（至 2027-01-31）\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_af68467f77\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
     },
     {
-      "id": "p_58e97054b4",
-      "headline": "【AEON 信用卡】AEON優惠聖誕大激賞限時8折！DAISO/Living PLAZA同享＋送$100優惠券",
-      "reward_summary": "AEON優惠聖誕大激賞限時8折",
-      "condition_summary": "須受發卡銀行推廣條款約束",
-      "valid_until": null,
-      "card_id": "aeon_wakuwaku",
-      "sample_query": "日常簽賬 $1000",
-      "source": "香港媒體優惠雷達",
-      "source_url": "https://news.google.com/rss/articles/CBMixgJBVV95cUxNbUdlZ0FVV0M4SHd3M0JyT1JZc3NNRmFXMmRHZnp1ZXJ0VS1JTnNqVXNra2pwenhsTHd5VWEwLUZOdXl0NXZCNkRCdFFibTFoNV84R3lhNEVJbm9iTVJSeDdyLTVxQkdVU2JPSFRObzYxUE1zd1hrYmRaNWZKaHR0YlRzQVJWcDhGRUtBVUJrRUZqUW9kenJwNUZTckdBcUJPWjJkSGs5UUdJOUI0NVRQS19KX0d4NGtLY3VJSUViaEY5N2x0QnZibGtZZTZtWXJVWWJzV1NBMUhkM3FwQ3V1WldQeTNLMDlmUnR5WVZWMzNacGNicDF6dXpKUUhiSVZQSEdYS0VCV1MxSnE5YTBoV2ZZWFVpZmUwYjlvX2ZqbWF3QXktQU1senloUFFySTFjTDdKbXZ3UlplWmVpSnZrYWs5SmpNdw?oc=5",
-      "threads_copy": "🔥 【AEON 信用卡】AEON優惠聖誕大激賞限時8折！DAISO/Living PLAZA同享＋送$100優惠券\n💰 著數：AEON優惠聖誕大激賞限時8折\n📝 留意：須受發卡銀行推廣條款約束\n平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「日常簽賬 $1000」1秒計晒即用最抵：\n👉 https://t.me/hk_rebate_2026_bot?start=deal_p_58e97054b4\n📢 每日精簡著數 Channel：https://t.me/hk_rebate_deals",
-      "whatsapp_copy": "*【AEON 信用卡】AEON優惠聖誕大激賞限時8折！DAISO/Living PLAZA同享＋送$100優惠券*\n💰 著數：AEON優惠聖誕大激賞限時8折\n📝 重點：須受發卡銀行推廣條款約束\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_58e97054b4\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
-    },
-    {
       "id": "p_2cc2486803",
       "headline": "【恒生信用卡7-Eleven換購優惠】$71換購恒生特別版匹克球球拍！enJoy卡綁定yuu享3X積分！",
       "reward_summary": "$71換購恒生特別版匹克球球拍 · enJoy卡綁定yuu享3X積分",
@@ -73,17 +60,30 @@
       "whatsapp_copy": "*【永安旅遊推廣碼】機票 / 酒店 / 自由行套票最新折扣 (包含信用卡推廣碼)*\n💰 著數：減 $1800 · 滿$50000 · 85折（最高減$600） · 滿$1800\n📝 重點：需輸入優惠碼\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_5d8bc8a01c\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
     },
     {
-      "id": "p_d9211ea2b5",
-      "headline": "【HSBC信用卡美心MX優惠】訂購美心MX盆菜低至58折！",
-      "reward_summary": "訂購美心MX盆菜低至58折",
+      "id": "p_4efdfa051f",
+      "headline": "【AE白金卡餐廳買一送一優惠！包括小斯試食報告！】米芝蓮星級餐廳指定晚膳菜單買一送一優惠❗每月最多可預訂2次❗…",
+      "reward_summary": "【AE白金卡餐廳買一送一優惠",
+      "condition_summary": "須受發卡銀行推廣條款約束",
+      "valid_until": "2027-12-31",
+      "card_id": "amex_explorer",
+      "sample_query": "出街食飯 $800",
+      "source": "FlyForMiles (小斯)",
+      "source_url": "https://flyformiles.hk/100573/ae%e7%99%bd%e9%87%91%e5%8d%a1%e9%a4%90%e5%bb%b3%e8%b2%b7%e4%b8%80%e9%80%81%e4%b8%80%e5%84%aa%e6%83%a0",
+      "threads_copy": "🔥 【AE白金卡餐廳買一送一優惠！包括小斯試食報告！】米芝蓮星級餐廳指定晚膳菜單買一送一優惠❗每月最多可預訂2次❗…\n💰 著數：【AE白金卡餐廳買一送一優惠\n📝 留意：須受發卡銀行推廣條款約束（至 2027-12-31）\n平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「出街食飯 $800」1秒計晒即用最抵：\n👉 https://t.me/hk_rebate_2026_bot?start=deal_p_4efdfa051f\n📢 每日精簡著數 Channel：https://t.me/hk_rebate_deals",
+      "whatsapp_copy": "*【AE白金卡餐廳買一送一優惠！包括小斯試食報告！】米芝蓮星級餐廳指定晚膳菜單買一送一優惠❗每月最多可預訂2次❗…*\n💰 著數：【AE白金卡餐廳買一送一優惠\n📝 重點：須受發卡銀行推廣條款約束（至 2027-12-31）\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_4efdfa051f\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
+    },
+    {
+      "id": "p_5fdc7f76e6",
+      "headline": "【HSBC信用卡美心優惠】訂購美心年糕、賀年禮券低至58折！",
+      "reward_summary": "訂購美心年糕、賀年禮券低至58折",
       "condition_summary": "優惠碼「HSBCPULSE」",
       "valid_until": "2027-01-31",
-      "card_id": "hsbc_pulse",
+      "card_id": "hsbc_red",
       "sample_query": "出街食飯 $800",
       "source": "FlyForMiles (小斯)",
       "source_url": "https://flyformiles.hk/117173/%e3%80%90hsbc%e4%bf%a1%e7%94%a8%e5%8d%a1%e7%be%8e%e5%bf%83mx%e5%84%aa%e6%83%a0%e3%80%91%e8%a8%82%e8%b3%bc%e7%be%8e%e5%bf%83mx%e7%9b%86%e8%8f%9c%e4%bd%8e%e8%87%b358%e6%8a%98%ef%bc%81",
-      "threads_copy": "🔥 【HSBC信用卡美心MX優惠】訂購美心MX盆菜低至58折！\n💰 著數：訂購美心MX盆菜低至58折\n📝 留意：優惠碼「HSBCPULSE」（至 2027-01-31）\n平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「出街食飯 $800」1秒計晒即用最抵：\n👉 https://t.me/hk_rebate_2026_bot?start=deal_p_d9211ea2b5\n📢 每日精簡著數 Channel：https://t.me/hk_rebate_deals",
-      "whatsapp_copy": "*【HSBC信用卡美心MX優惠】訂購美心MX盆菜低至58折！*\n💰 著數：訂購美心MX盆菜低至58折\n📝 重點：優惠碼「HSBCPULSE」（至 2027-01-31）\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_d9211ea2b5\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
+      "threads_copy": "🔥 【HSBC信用卡美心優惠】訂購美心年糕、賀年禮券低至58折！\n💰 著數：訂購美心年糕、賀年禮券低至58折\n📝 留意：優惠碼「HSBCPULSE」（至 2027-01-31）\n平時埋單唔知碌邊張卡最高回贈？入呢個免費香港信用卡 Bot 打句「出街食飯 $800」1秒計晒即用最抵：\n👉 https://t.me/hk_rebate_2026_bot?start=deal_p_5fdc7f76e6\n📢 每日精簡著數 Channel：https://t.me/hk_rebate_deals",
+      "whatsapp_copy": "*【HSBC信用卡美心優惠】訂購美心年糕、賀年禮券低至58折！*\n💰 著數：訂購美心年糕、賀年禮券低至58折\n📝 重點：優惠碼「HSBCPULSE」（至 2027-01-31）\n🧮 一撳入 Bot 即計你手頭邊張卡最抵：https://t.me/hk_rebate_2026_bot?start=deal_p_5fdc7f76e6\n📢 每日最新著數 Channel：https://t.me/hk_rebate_deals"
     },
     {
       "id": "p_fbad32cfa2",
