@@ -491,7 +491,8 @@ test("Adding Bot as Channel Admin (my_chat_member) auto-binds channel, pins welc
   const snap = JSON.parse(
     fs.readFileSync(new URL("../data/published_promos.json", import.meta.url), "utf8")
   );
-  db.seedPublishedPromos(snap.promos, "2026-12-28");
+  const futurePromos = snap.promos.map((p) => ({ ...p, validUntil: "2099-12-31" }));
+  db.seedPublishedPromos(futurePromos, "2026-12-28");
 
   const apiCalls = [];
   const tgBot = new TelegramCardBot({
@@ -547,7 +548,8 @@ test("Web Portal serves Matte-Titanium HTML, /api/promos, /api/cards, /api/calcu
   const snap = JSON.parse(
     fs.readFileSync(new URL("../data/published_promos.json", import.meta.url), "utf8")
   );
-  db.seedPublishedPromos(snap.promos, "2026-12-28");
+  const futurePromos = snap.promos.map((p) => ({ ...p, validUntil: "2099-12-31" }));
+  db.seedPublishedPromos(futurePromos, "2026-12-28");
 
   const webPortal = createWebPortalHandler({ db, catalogue, botHandler: bot });
   const srv = http.createServer(async (req, res) => {

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T09:15:00.000Z",
+  "updated_at": "2027-01-01T00:30:00.000Z",
   "promos": [
     {
       "id": "p_af68467f77",
@@ -70,21 +70,21 @@
       "publishedAt": "2026-12-28T09:15:02.000Z"
     },
     {
-      "id": "p_fde88e9275",
+      "id": "p_5fdc7f76e6",
       "source": "FlyForMiles (小斯)",
-      "sourceUrl": "https://flyformiles.hk/59566/",
-      "headline": "【恒生信用卡 x 利園區】簽賬享高達 HK$20,320 電子優惠禮券",
-      "bankTag": "恒生信用卡",
-      "cardId": "hangseng_mmpower",
-      "cardName": "恒生 MMPOWER World Mastercard",
-      "category": "local_retail",
-      "sampleQuery": "商場買嘢 $2000",
-      "rewardSummary": "即日簽滿 $1,800 送 $100 禮券 · 簽滿 $3,800 送 $220 禮券（約 5–6% 回贈）",
-      "conditionSummary": "最多累積 2 張同日不同商戶單據",
-      "validUntil": "2026-12-31",
-      "hookLine": "🔥 【恒生信用卡 x 銅鑼灣利園區】行街買嘢滿 $1,800 即送 $100 禮券！",
-      "score": 74,
-      "publishedAt": "2026-12-28T09:15:01.000Z"
+      "sourceUrl": "https://flyformiles.hk/117173/",
+      "headline": "【HSBC 信用卡 x 美心】訂購美心年糕、賀年禮券低至 58 折",
+      "bankTag": "滙豐信用卡",
+      "cardId": "hsbc_red",
+      "cardName": "滙豐 Red 信用卡",
+      "category": "dining",
+      "sampleQuery": "美心 $500",
+      "rewardSummary": "訂購美心年糕、賀年禮券低至 58 折（輸入優惠碼「HSBCPULSE」）",
+      "conditionSummary": "需以滙豐信用卡付款並輸入優惠碼 HSBCPULSE",
+      "validUntil": "2027-01-31",
+      "hookLine": "🔥 【HSBC 信用卡 x 美心】訂購美心年糕、賀年禮券低至 58 折！",
+      "score": 76,
+      "publishedAt": "2027-01-01T00:30:00.000Z"
     }
   ]
 }
